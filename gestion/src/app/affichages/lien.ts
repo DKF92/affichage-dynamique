@@ -69,7 +69,7 @@ import { QrCode } from './qr-code';
             }
             <p>
               À faire si quelqu'un qui ne devait pas connaître ce lien l'a vu. Les écrans de cet
-              affichage s'arrêtent, puis se relient avec le nouveau lien.
+              affichage s'arrêtent : il faut ensuite les relier avec le nouveau lien.
             </p>
             <button
               type="button"
