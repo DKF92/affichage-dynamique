@@ -1,2 +1,6 @@
-donnees/
 node_modules/
+dist/
+.angular/
+donnees/
+.env
+*.tsbuildinfo

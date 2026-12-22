@@ -1,0 +1,14 @@
+{
+  "name": "ecran",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node construire.mjs",
+    "dev": "node construire.mjs --suivre"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.2"
+  }
+}

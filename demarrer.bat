@@ -1,14 +1,8 @@
 @echo off
 title Affichage dynamique
-cd /d "%~dp0"
-where node >nul 2>nul
-if errorlevel 1 (
-  echo.
-  echo Node.js n'est pas installe sur cet ordinateur.
-  echo Installez la version LTS depuis https://nodejs.org puis relancez ce fichier.
-  echo.
-  pause
-  exit /b 1
-)
-node serveur.js --ouvrir
+call "%~dp0outils\preparer.bat" || exit /b 1
+echo Preparation de l'application, une minute environ...
+call npm run build || (pause & exit /b 1)
+set OUVRIR=1
+call npm start
 pause
