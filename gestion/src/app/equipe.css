@@ -1,0 +1,112 @@
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lien {
+  border-color: var(--marque-vive);
+}
+.lien app-copier {
+  max-width: 640px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lien .actions {
+  margin-top: 12px;
+}
+.membres {
+  margin-bottom: 24px;
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+}
+.membres li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px 330px;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 14px 20px;
+}
+.membres li + li {
+  border-top: 1px solid var(--trait);
+}
+.qui {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.qui span,
+.vous,
+time {
+  color: var(--encre-douce);
+}
+.vous {
+  grid-column: 2 / -1;
+}
+.attente {
+  grid-column: 1 / -1;
+  color: #8a5200;
+  font-weight: 600;
+}
+.membres .actions {
+  justify-content: flex-end;
+}
+.invitation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+  max-width: 720px;
+}
+fieldset,
+.invitation .erreur {
+  grid-column: 1 / -1;
+}
+fieldset {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+.role {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 40px;
+  margin: 0;
+  font-weight: 400;
+}
+.journal {
+  max-width: 720px;
+}
+.journal li {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  padding: 8px 0;
+}
+.journal li + li {
+  border-top: 1px solid var(--trait);
+}
+@media (max-width: 1100px) {
+  .membres li {
+    grid-template-columns: minmax(0, 1fr) 180px;
+  }
+  .membres .actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 560px) {
+  .membres li,
+  .invitation,
+  .journal li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vous {
+    grid-column: 1;
+  }
+}

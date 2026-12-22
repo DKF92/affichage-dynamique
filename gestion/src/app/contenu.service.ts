@@ -11,8 +11,4 @@ export class ContenuService {
   valider(saisie: Saisie) {
     return this.http.post<{ contenu: Contenu; ecrans: number }>('/api/contenu', saisie);
   }
-
-  adresses() {
-    return this.http.get<string[]>('/api/adresses');
-  }
 }

@@ -1,12 +1,5 @@
-<header>
-  <h1>Affichage dynamique</h1>
-  <p id="etat" role="status" [class.coupe]="!direct.relie()">
-    @if (direct.relie()) { {{ direct.ecrans() }} {{ direct.ecrans() > 1 ? 'écrans connectés' :
-    'écran connecté' }} } @else { Liaison coupée, nouvelle tentative… }
-  </p>
-</header>
-
-<main>
+<h1>Affichage</h1>
+<div class="grille">
   <form [formGroup]="formulaire" (ngSubmit)="valider()" (input)="retour.set('')">
     <label for="titre">Titre</label>
     <input
@@ -29,7 +22,7 @@
     <label for="image">Image</label>
     <input id="image" #fichier type="file" accept="image/*" (change)="choisirImage(fichier)" />
     @if (image()) {
-    <button type="button" id="retirer-image" class="discret" (click)="image.set(null)">
+    <button type="button" id="retirer-image" class="bouton" (click)="image.set(null)">
       Retirer l'image
     </button>
     }
@@ -37,12 +30,14 @@
     <label for="couleur">Couleur du fond</label>
     <input id="couleur" type="color" formControlName="couleur" />
 
-    <button type="submit" id="valider" [disabled]="envoi()">Valider</button>
+    <button type="submit" id="valider" class="bouton principal" [disabled]="envoi()">
+      Valider
+    </button>
     <p id="retour" role="status">{{ retour() }}</p>
     @if (autreVersion()) {
     <div id="autre-version">
       <p>Un autre poste vient de valider un contenu. Votre saisie est conservée.</p>
-      <button type="button" class="discret" (click)="reprendre()">Voir le contenu affiché</button>
+      <button type="button" class="bouton" (click)="reprendre()">Voir le contenu affiché</button>
     </div>
     }
   </form>
@@ -55,25 +50,8 @@
       <app-apercu format="paysage" [saisie]="saisie()" (deplace)="deplacer('paysage', $event)" />
       <app-apercu format="portrait" [saisie]="saisie()" (deplace)="deplacer('portrait', $event)" />
     </div>
-    <button type="button" class="discret" (click)="replacer()">
+    <button type="button" class="bouton" (click)="replacer()">
       Remettre le texte à la place proposée
     </button>
   </section>
-
-  <section class="ecrans">
-    <h2>Ouvrir un écran</h2>
-    <p>
-      <a href="/ecran/" target="_blank" rel="noopener">Ouvrir un écran sur cet appareil</a>
-    </p>
-    @if (adresses().length) {
-    <p>
-      Sur une télévision, une tablette ou un téléphone relié au même Wi-Fi, ouvrez cette adresse :
-    </p>
-    <ul>
-      @for (adresse of adresses(); track adresse) {
-      <li>{{ adresse }}/ecran</li>
-      }
-    </ul>
-    }
-  </section>
-</main>
+</div>

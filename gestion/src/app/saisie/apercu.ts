@@ -10,9 +10,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { dessinerAffiche, placerBloc } from '../../../commun/affiche';
-import type { Format, Position } from '../../../commun/contenu';
-import type { Saisie } from './contenu.service';
+import { dessinerAffiche, placerBloc } from '../../../../commun/affiche';
+import type { Format, Position } from '../../../../commun/contenu';
+import type { Saisie } from '../contenu.service';
 
 // Aperçu d'un format. Il est dessiné par le même code que les écrans.
 @Component({
