@@ -1,0 +1,93 @@
+<h1>Équipe</h1>
+
+@if (lien(); as l) {
+<section class="carte lien" role="status">
+  <h2>Lien pour {{ l.membre.nom }}</h2>
+  <p>
+    Transmettez-lui ce lien pour choisir son mot de passe. Il sert une seule fois et reste valable
+    {{ l.membre.enAttente ? '7 jours' : '24 heures' }}. @if (l.adresse.includes('//localhost')) {
+    Pour l'instant, il ne s'ouvre que sur cet ordinateur. }
+  </p>
+  <app-copier [texte]="l.adresse" nom="Lien à transmettre" />
+  <div class="actions">
+    <a class="bouton" [href]="l.courriel">Écrire un e-mail</a>
+    <button type="button" class="bouton" (click)="lien.set(null)">Fermer</button>
+  </div>
+</section>
+}
+
+<ul class="membres">
+  @for (membre of membres.value(); track membre.id) {
+  <li>
+    <div class="qui">
+      <strong>{{ membre.nom }}</strong>
+      <span>{{ membre.email }}</span>
+    </div>
+    @if (membre.id === session.moi()?.id) {
+    <span class="vous">Vous, administrateur</span>
+    } @else {
+    <select
+      #liste
+      [attr.aria-label]="'Rôle de ' + membre.nom"
+      [value]="membre.role"
+      (change)="changerRole(membre, liste)"
+    >
+      @for (role of roles; track role.valeur) {
+      <option [value]="role.valeur" [selected]="role.valeur === membre.role">{{ role.nom }}</option>
+      }
+    </select>
+    <div class="actions">
+      <button type="button" class="bouton" (click)="nouveauLien(membre)">
+        {{ membre.enAttente ? "Renouveler l'invitation" : 'Mot de passe oublié' }}
+      </button>
+      <button type="button" class="bouton danger" (click)="retirer(membre)">Retirer</button>
+    </div>
+    } @if (membre.enAttente) {
+    <span class="attente">Invitation pas encore acceptée</span>
+    }
+  </li>
+  }
+</ul>
+<p class="erreur" role="alert">{{ action.erreur() }}</p>
+<p class="succes" role="status">{{ action.succes() }}</p>
+
+<section class="carte">
+  <h2>Inviter une personne</h2>
+  <form class="invitation" [formGroup]="invitation" ngNativeValidate (ngSubmit)="inviter()">
+    <p>
+      <label for="nom">Nom</label>
+      <input id="nom" formControlName="nom" required maxlength="80" autocomplete="off" />
+    </p>
+    <p>
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" formControlName="email" required autocomplete="off" />
+    </p>
+    <fieldset>
+      <legend>Rôle</legend>
+      @for (role of roles; track role.valeur) {
+      <label class="role">
+        <input type="radio" formControlName="role" [value]="role.valeur" />
+        <span><strong>{{ role.nom }}</strong> {{ role.aide }}</span>
+      </label>
+      }
+    </fieldset>
+    <p class="erreur" role="alert">{{ envoi.erreur() }}</p>
+    <button type="submit" class="bouton principal" [disabled]="envoi.enCours()">
+      Créer l'invitation
+    </button>
+  </form>
+</section>
+
+@if (journal.value().length) {
+<section>
+  <h2>Activité récente</h2>
+  <ul class="journal">
+    @for (ligne of journal.value(); track ligne.id) {
+    <li>
+      <time [attr.datetime]="ligne.quand">{{ ligne.quand | date: 'dd/MM/yyyy HH:mm' }}</time>
+      <span><strong>{{ ligne.qui }}</strong> {{ ligne.action }}</span>
+    </li>
+    }
+  </ul>
+</section>
+}

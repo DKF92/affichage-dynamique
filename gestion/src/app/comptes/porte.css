@@ -1,0 +1,101 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(400px, 5fr) 7fr;
+  min-height: 100dvh;
+  background: var(--surface);
+}
+main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 40px 32px;
+}
+.marque {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 40px;
+  font-family: var(--police-titre);
+  font-size: 18px;
+  font-weight: 700;
+}
+.marque img {
+  border-radius: 8px;
+}
+.vitrine {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  grid-template-rows: auto auto;
+  gap: clamp(16px, 2.4vw, 36px);
+  align-content: center;
+  padding: clamp(24px, 5vw, 80px);
+  overflow: hidden;
+  background: var(--nuit);
+  font-family: var(--police-titre);
+  container-type: inline-size;
+}
+/* Trois écrans de magasin, dans les formats que l'application sait remplir */
+.ecran {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  border: 0.9cqi solid #050f09;
+  border-radius: 1.2cqi;
+  line-height: 1.1;
+}
+.ecran span {
+  font-size: 2.6cqi;
+  font-weight: 500;
+}
+.promo {
+  aspect-ratio: 16 / 9;
+  padding: 0 4cqi;
+  color: #2b0f05;
+  background: #ff8a4c;
+}
+.promo b {
+  font-size: 15cqi;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.menu {
+  grid-row: span 2;
+  gap: 2.4cqi;
+  aspect-ratio: 9 / 16;
+  align-self: center;
+  padding: 0 3cqi;
+  color: #14301f;
+  background: #dff0d8;
+}
+.menu b {
+  margin-bottom: 2cqi;
+  font-size: 6.4cqi;
+  line-height: 0.95;
+}
+.horaires {
+  aspect-ratio: 5 / 2;
+  padding: 0 4cqi;
+  color: var(--nuit);
+  background: var(--accent);
+}
+.horaires b {
+  font-size: 10cqi;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+@media (max-width: 900px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vitrine {
+    display: none;
+  }
+  main {
+    justify-content: flex-start;
+    padding: 32px 20px;
+  }
+}

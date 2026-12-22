@@ -1,10 +1,10 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
-import type { Contenu } from '../../../commun/contenu';
-import { App } from './app';
-import { ContenuService } from './contenu.service';
-import { DirectService } from './direct.service';
+import type { Contenu } from '../../../../commun/contenu';
+import { Saisie } from './saisie';
+import { ContenuService } from '../contenu.service';
+import { DirectService } from '../direct.service';
 
 const contenu = (version: number, titre: string): Contenu => ({
   version,
@@ -18,7 +18,7 @@ const contenu = (version: number, titre: string): Contenu => ({
 describe('Page de saisie', () => {
   const direct = { contenu: signal<Contenu | null>(null), ecrans: signal(1), relie: signal(true) };
   let reponse: Subject<{ contenu: Contenu; ecrans: number }>;
-  let fixture: ComponentFixture<App>;
+  let fixture: ComponentFixture<Saisie>;
   let page: HTMLElement;
 
   const titre = () => page.querySelector<HTMLInputElement>('#titre')!;
@@ -43,11 +43,11 @@ describe('Page de saisie', () => {
         { provide: DirectService, useValue: direct },
         {
           provide: ContenuService,
-          useValue: { valider: () => reponse, adresses: () => new Subject() },
+          useValue: { valider: () => reponse },
         },
       ],
     });
-    fixture = TestBed.createComponent(App);
+    fixture = TestBed.createComponent(Saisie);
     page = fixture.nativeElement;
     await fixture.whenStable();
   });

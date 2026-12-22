@@ -1,0 +1,94 @@
+<h1>Réglages</h1>
+
+<section class="carte">
+  <h2>Mon compte</h2>
+  <form [formGroup]="compte" ngNativeValidate (ngSubmit)="enregistrerCompte()">
+    <p>
+      <label for="nom">Nom</label>
+      <input id="nom" formControlName="nom" required maxlength="80" autocomplete="name" />
+    </p>
+    <p>
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" formControlName="email" required autocomplete="email" />
+    </p>
+    @if (emailChange()) {
+    <p>
+      <label for="confirmation">Mot de passe, pour confirmer la nouvelle adresse</label>
+      <input
+        id="confirmation"
+        type="password"
+        formControlName="motDePasse"
+        required
+        autocomplete="current-password"
+      />
+    </p>
+    }
+    <button type="submit" class="bouton principal" [disabled]="envois.compte.enCours()">
+      Enregistrer
+    </button>
+    <p class="erreur" role="alert">{{ envois.compte.erreur() }}</p>
+    <p class="succes" role="status">{{ envois.compte.succes() }}</p>
+  </form>
+</section>
+
+<section class="carte">
+  <h2>Mot de passe</h2>
+  <form [formGroup]="motDePasse" ngNativeValidate (ngSubmit)="changerMotDePasse()">
+    <p>
+      <label for="actuel">Mot de passe actuel</label>
+      <input
+        id="actuel"
+        type="password"
+        formControlName="actuel"
+        required
+        autocomplete="current-password"
+      />
+    </p>
+    <p>
+      <label for="nouveau">Nouveau mot de passe</label>
+      <input
+        id="nouveau"
+        type="password"
+        formControlName="nouveau"
+        required
+        maxlength="128"
+        autocomplete="new-password"
+      />
+    </p>
+    <button type="submit" class="bouton principal" [disabled]="envois.motDePasse.enCours()">
+      Changer le mot de passe
+    </button>
+    <p class="erreur" role="alert">{{ envois.motDePasse.erreur() }}</p>
+    <p class="succes" role="status">{{ envois.motDePasse.succes() }}</p>
+  </form>
+</section>
+
+@if (session.peut('administrer')) {
+<section class="carte">
+  <h2>Entreprise</h2>
+  <form [formGroup]="entreprise" ngNativeValidate (ngSubmit)="renommerEntreprise()">
+    <p>
+      <label for="entreprise">Nom de l'entreprise</label>
+      <input id="entreprise" formControlName="nom" required maxlength="80" />
+    </p>
+    <button type="submit" class="bouton principal" [disabled]="envois.entreprise.enCours()">
+      Enregistrer
+    </button>
+    <p class="erreur" role="alert">{{ envois.entreprise.erreur() }}</p>
+    <p class="succes" role="status">{{ envois.entreprise.succes() }}</p>
+  </form>
+</section>
+}
+
+<section class="carte">
+  <h2>Connexions</h2>
+  <p>Un appareil perdu ou prêté ? Déconnectez votre compte partout ailleurs.</p>
+  <div class="rangee">
+    <button type="button" class="bouton" (click)="deconnecterAutres()">
+      Déconnecter mes autres appareils
+    </button>
+    <button type="button" class="bouton" (click)="session.deconnecter()">Se déconnecter ici</button>
+  </div>
+  <p class="erreur" role="alert">{{ envois.autres.erreur() }}</p>
+  <p class="succes" role="status">{{ envois.autres.succes() }}</p>
+</section>

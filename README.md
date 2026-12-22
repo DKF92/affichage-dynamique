@@ -2,15 +2,17 @@
 
 On saisit un contenu, on clique sur **Valider**, et tous les écrans connectés se mettent à jour.
 
-Technologies : **Angular** (page de saisie), **NestJS** (serveur), **PostgreSQL** (données).
+Technologies : **Angular** (page de gestion), **NestJS** (serveur), **PostgreSQL** (données).
 La page affichée sur les écrans n'utilise pas Angular, pour rester légère.
 
 ## Démarrer (Windows)
 
 1. Installez **Node.js**, version LTS, depuis <https://nodejs.org> (une seule fois).
 2. Dans l'explorateur Windows, double-cliquez sur **`demarrer.bat`**. La première fois, l'installation prend quelques minutes.
-3. La page de saisie s'ouvre. Cliquez sur **Ouvrir un écran sur cet appareil**.
-4. Écrivez un texte, cliquez sur **Valider** : l'écran change.
+3. La page de gestion s'ouvre. La première fois, créez votre espace : le nom de l'entreprise, votre
+   adresse e-mail et un mot de passe. Cela se fait depuis cet ordinateur uniquement.
+4. Page **Écrans** : cliquez sur **Ouvrir un écran sur cet appareil**.
+5. Page **Affichage** : écrivez un texte, cliquez sur **Valider**. L'écran change.
 
 Laissez la fenêtre noire ouverte : c'est elle qui fait fonctionner l'application.
 Sur Mac et Linux : `npm install`, `npm run build`, `npm start`, puis <http://localhost:4321>.
@@ -22,17 +24,37 @@ renseignez `DATABASE_URL`. Les tables se créent toutes seules.
 ## Afficher sur une télévision, une tablette ou un téléphone
 
 L'appareil doit être sur le même Wi-Fi que l'ordinateur. Ouvrez dans son navigateur l'adresse indiquée
-en bas de la page de saisie, qui se termine par `/ecran`. Si Windows demande une autorisation pour
+dans la page **Écrans**, par exemple `http://192.168.1.20:4321/e/3f9a…`. La fin de l'adresse est la clé qui
+relie l'écran à votre entreprise. Si Windows demande une autorisation pour
 Node.js, acceptez pour les **réseaux privés**.
 
 Sur l'écran, bougez la souris ou touchez l'image pour voir les boutons **Plein écran** et
 **Tourner l'image** (utile pour une télévision fixée en portrait).
 
+Les écrans installés avant les comptes, ouverts sur `/ecran` sans clé, continuent de fonctionner. Ils
+s'arrêtent seulement si un administrateur clique sur **Changer la clé** dans la page **Écrans**.
+
+## Comptes et droits
+
+| Rôle | Voir l'affichage | Changer l'affichage, relier un écran | Équipe, entreprise, clé des écrans |
+|---|---|---|---|
+| Lecteur | oui | | |
+| Éditeur | oui | oui | |
+| Administrateur | oui | oui | oui |
+
+- **Inviter** : page **Équipe**. L'application donne un lien à transmettre, valable 7 jours.
+- **Mot de passe oublié** : un administrateur crée un nouveau lien dans la page **Équipe**.
+- **Plus aucun administrateur ne peut entrer** : arrêtez l'application, puis lancez
+  `npm run mot-de-passe -- adresse@exemple.fr`. Un lien valable une heure s'affiche.
+- **Plusieurs entreprises** : ajoutez `INSCRIPTIONS=ouvertes` dans `.env`. Chacune crée son espace et ne
+  voit que ses propres données.
+
 ## Limites actuelles
 
 - Fonctionne seulement sur le réseau local, tant que l'ordinateur est allumé.
-- **Pas de mot de passe** : toute personne sur le même Wi-Fi peut changer le contenu. À ne pas utiliser
-  sur un Wi-Fi public.
+- Sur le réseau local, les échanges ne sont pas chiffrés (`http`). N'utilisez pas l'application sur un
+  Wi-Fi public avant de l'héberger en `https`.
+- Aucun e-mail n'est envoyé : l'application crée les liens d'invitation, à vous de les transmettre.
 - La relance d'un écran sans réseau ne marche que sur l'ordinateur qui fait tourner le serveur.
   Ailleurs, les navigateurs exigent une adresse HTTPS, donc un hébergement.
 
@@ -45,14 +67,14 @@ npm install
 npm run dev
 ```
 
-La page de saisie s'ouvre sur <http://localhost:4200>. Si ce port est occupé, par exemple par un autre
+La page de gestion s'ouvre sur <http://localhost:4200>. Si ce port est occupé, par exemple par un autre
 projet Angular, elle prend le suivant (4201…) et le terminal l'indique. `npm install` n'est à refaire que si les
 bibliothèques changent. À chaque fichier enregistré, le programme concerné se recharge. Pour la page
 écran, actualisez le navigateur. `Ctrl + C` arrête tout.
 
 | Adresse | Rôle pendant le développement |
 |---|---|
-| <http://localhost:4200> | Page de saisie, servie par Angular |
+| <http://localhost:4200> | Page de gestion, servie par Angular |
 | <http://localhost:4321> | Serveur NestJS. Sa page d'accueil renvoie vers la précédente |
 | <http://localhost:4321/ecran> | Page affichée sur les écrans |
 
@@ -62,7 +84,7 @@ Fermez `demarrer.bat` avant de développer, car les deux utilisent le même serv
 
 | Dossier | Contenu |
 |---|---|
-| `gestion/` | Page de saisie, en Angular |
+| `gestion/` | Page de gestion, en Angular |
 | `serveur/` | Serveur NestJS |
 | `ecran/` | Page affichée sur les écrans |
 | `commun/` | Code partagé par `gestion` et `ecran`, dont le dessin de l'affiche |
@@ -70,7 +92,7 @@ Fermez `demarrer.bat` avant de développer, car les deux utilisent le même serv
 
 - Tests : `npm test`
 - Après une modification de `serveur/src/base/schema.ts` : `npm run migration -w serveur` crée le
-  fichier qui met la base à jour au prochain démarrage.
+  fichier qui met la base à jour au prochain démarrage. Les comptes sont décrits dans `schema-comptes.ts`.
 
 Si PowerShell refuse `npm`, écrivez `npm.cmd` à la place.
 
@@ -84,12 +106,27 @@ Si PowerShell refuse `npm`, écrivez `npm.cmd` à la place.
 | Route vers un composant | Adresse vers une méthode : `@Controller()`, `@Post()` | `contenu.controller.ts` |
 | Validateurs de formulaire | Classe « DTO » annotée | `valider-contenu.dto.ts` |
 | `Observable` | `Observable`, pour le temps réel | `direct.service.ts` |
+| Guard du routeur (`CanActivate`) | Guard, devant chaque adresse du serveur | `acces.guard.ts` |
 
 **Le trajet d'un clic sur « Valider »**, à lire dans cet ordre :
 
-1. `gestion/src/app/app.ts`, méthode `valider()` : envoie la saisie au serveur.
+1. `gestion/src/app/saisie/saisie.ts`, méthode `valider()` : envoie la saisie au serveur.
 2. `serveur/src/contenu/valider-contenu.dto.ts` : NestJS vérifie la saisie avant d'aller plus loin.
 3. `serveur/src/contenu/contenu.controller.ts` : reçoit la demande et la confie au service.
 4. `serveur/src/contenu/contenu.service.ts` : l'enregistre dans PostgreSQL.
 5. `serveur/src/direct/direct.service.ts` : l'envoie à tous les postes connectés.
 6. `ecran/src/ecran.ts`, fonction `recevoir()` : l'écran affiche le nouveau contenu.
+
+## Sécurité : règles pour la suite du développement
+
+- **Une route est fermée par défaut.** `AccesGuard` exige une connexion partout. `@Droit('publier')`
+  restreint à certains rôles, `@Public()` ouvre à tous : à réserver aux cas étudiés.
+- **Chaque table porte `entreprise_id`, et chaque requête filtre dessus** avec `moi.entrepriseId`, jamais
+  avec une valeur envoyée par le navigateur.
+- **Masquer un bouton ne protège rien** : c'est le serveur qui refuse. La page de gestion se contente de
+  ne pas proposer ce qui serait refusé.
+- Déjà en place : mots de passe hachés (scrypt), sessions révocables gardées sous forme d'empreinte,
+  essais de connexion limités, demandes venant d'un autre site refusées, politique CSP sans script en
+  ligne, journal des actions.
+- À l'hébergement : renseigner `ADRESSE_PUBLIQUE` en `https`, derrière un seul serveur frontal qui remplit
+  `X-Forwarded-For`. Un audit de sécurité reste nécessaire avant la vente.
