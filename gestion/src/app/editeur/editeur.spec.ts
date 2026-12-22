@@ -54,7 +54,7 @@ describe('Éditeur', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: DirectService, useValue: direct },
-        { provide: ContenuService, useValue: { valider, adresses: () => new Subject() } },
+        { provide: ContenuService, useValue: { valider } },
       ],
     });
     fixture = TestBed.createComponent(Editeur);

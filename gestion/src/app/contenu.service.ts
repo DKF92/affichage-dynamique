@@ -19,8 +19,4 @@ export class ContenuService {
       .post<{ image: string }>('/api/images', image, { headers: { 'Content-Type': image.type } })
       .pipe(map((reponse) => reponse.image));
   }
-
-  adresses() {
-    return this.http.get<string[]>('/api/adresses');
-  }
 }

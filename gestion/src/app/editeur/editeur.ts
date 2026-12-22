@@ -22,7 +22,6 @@ import { DirectService } from '../direct.service';
 import { preparerImage } from '../preparer-image';
 import { Brouillon } from './brouillon';
 import { deplacer } from './geometrie';
-import { OuvrirEcran } from './ouvrir-ecran';
 import { type Action, Reglages } from './reglages';
 import { Scene } from './scene';
 import {
@@ -41,7 +40,7 @@ const ZONES_MAX = 50;
 // L'éditeur : composer une affiche avec des zones, puis « Valider » pour l'envoyer aux écrans.
 @Component({
   selector: 'app-editeur',
-  imports: [Scene, Reglages, OuvrirEcran],
+  imports: [Scene, Reglages],
   templateUrl: './editeur.html',
   styleUrl: './editeur.css',
   host: {
