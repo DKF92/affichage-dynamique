@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { AffichagesController } from './affichages/affichages.controller.js';
+import { AffichagesService } from './affichages/affichages.service.js';
 import { BaseService } from './base/base.service.js';
 import { AccesGuard } from './comptes/acces.guard.js';
 import { CompteController } from './comptes/compte.controller.js';
@@ -26,6 +28,7 @@ import { EntrepriseService } from './entreprise/entreprise.service.js';
     CompteController,
     EquipeController,
     EntrepriseController,
+    AffichagesController,
     ContenuController,
     ImagesController,
     DirectController,
@@ -37,6 +40,7 @@ import { EntrepriseService } from './entreprise/entreprise.service.js';
     FreinsService,
     JournalService,
     EntrepriseService,
+    AffichagesService,
     ContenuService,
     ImagesService,
     DirectService,

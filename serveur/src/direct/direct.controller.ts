@@ -7,21 +7,19 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { type Observable, of } from 'rxjs';
+import { AffichagesService } from '../affichages/affichages.service.js';
 import { Public, type Requete } from '../comptes/acces.guard.js';
-import { ContenuService } from '../contenu/contenu.service.js';
-import { EntrepriseService } from '../entreprise/entreprise.service.js';
-import { DirectService, type Poste } from './direct.service.js';
+import { DirectService } from './direct.service.js';
 
 @Controller('api/direct')
 export class DirectController {
   constructor(
     private readonly direct: DirectService,
-    private readonly contenu: ContenuService,
-    private readonly entreprise: EntrepriseService,
+    private readonly affichages: AffichagesService,
   ) {}
 
   // Liaison qui reste ouverte : le serveur y envoie chaque changement (Server-Sent Events).
-  // Un écran donne la clé de l'entreprise ; la page de gestion, elle, exige d'être connecté.
+  // Un écran donne la clé d'un affichage ; la page de gestion, elle, exige d'être connecté.
   @Sse()
   @Public()
   async ouvrir(
@@ -29,18 +27,24 @@ export class DirectController {
     @Query('role') role?: string,
     @Query('cle') cle?: string,
   ): Promise<Observable<MessageEvent>> {
-    let poste: Poste;
     if (role === 'ecran') {
-      const entrepriseId = await this.entreprise.trouver(cle);
+      const ecran = await this.affichages.trouver(cle);
       // L'écran l'explique, puis réessaie après 30 secondes.
-      if (!entrepriseId) return of({ type: 'non-relie', data: {}, retry: 30_000 });
-      poste = { role, entrepriseId };
-    } else {
-      if (!moi) throw new UnauthorizedException('Connectez-vous pour continuer.');
-      const { entrepriseId, id: utilisateurId, session } = moi;
-      poste = { role: 'gestion', entrepriseId, utilisateurId, session };
+      const nonRelie: MessageEvent = { type: 'non-relie', data: {}, retry: 30_000 };
+      if (!ecran) return of(nonRelie);
+      const { entrepriseId, affichageId } = ecran;
+      await this.affichages.charger(entrepriseId);
+      return this.direct.ouvrir({ role, entrepriseId, affichageId }, () => {
+        const contenu = this.affichages.lire(entrepriseId, affichageId)?.contenu;
+        return contenu ? { type: 'contenu', data: contenu } : nonRelie;
+      });
     }
-    await this.contenu.charger(poste.entrepriseId);
-    return this.direct.ouvrir(poste, () => this.contenu.lire(poste.entrepriseId));
+    if (!moi) throw new UnauthorizedException('Connectez-vous pour continuer.');
+    const { entrepriseId, id: utilisateurId, session } = moi;
+    await this.affichages.charger(entrepriseId);
+    return this.direct.ouvrir({ role: 'gestion', entrepriseId, utilisateurId, session }, () => ({
+      type: 'affichages',
+      data: this.affichages.lister(entrepriseId),
+    }));
   }
 }

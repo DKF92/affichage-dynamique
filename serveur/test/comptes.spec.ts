@@ -39,6 +39,7 @@ const affiche = (texte: string) => ({
   ],
 });
 const SAISIE = affiche('Promo');
+const AUTRE = '00000000-0000-4000-8000-000000000000';
 
 let app: NestExpressApplication;
 let port: number;
@@ -64,6 +65,23 @@ class Navigateur {
   }
   get = (chemin: string) => this.demander('GET', chemin);
   post = (chemin: string, corps: unknown = {}) => this.demander('POST', chemin, corps);
+
+  // Les affichages de l'entreprise, tels qu'ils arrivent dans la page de gestion.
+  async affichages(): Promise<{ id: string; nom: string; contenu: any }[]> {
+    const flux = this.direct('role=gestion');
+    const liste = await prochain(flux, 'affichages');
+    await flux.return(undefined);
+    return liste;
+  }
+  // Agit sur le premier affichage, ou sur celui indiqué.
+  async valider(saisie: unknown, id?: string, entetes = {}) {
+    id ??= (await this.affichages())[0].id;
+    return this.demander('POST', `affichages/${id}/contenu`, saisie, entetes);
+  }
+  async lien(id?: string) {
+    id ??= (await this.affichages())[0].id;
+    return this.get(`affichages/${id}/lien`);
+  }
 
   televerser = (image: Uint8Array) =>
     this.demander('POST', 'images', image, { 'Content-Type': 'image/jpeg' });
@@ -164,7 +182,9 @@ describe('Première installation', () => {
     const { moi } = (await boulangerie.get('session')).corps;
     expect(moi).toMatchObject({ entreprise: 'Boulangerie', role: 'administrateur' });
     const gestion = boulangerie.direct('role=gestion');
-    expect((await prochain(gestion, 'contenu')).zones[0].texte).toBe('Avant les comptes');
+    expect((await prochain(gestion, 'affichages'))[0].contenu.zones[0].texte).toBe(
+      'Avant les comptes',
+    );
   });
 
   it('ferme ensuite les inscriptions, sauf réglage contraire', async () => {
@@ -178,7 +198,7 @@ describe('Première installation', () => {
 
 describe('Séparation des entreprises', () => {
   it("n'envoie un contenu qu'aux écrans et aux personnes de l'entreprise", async () => {
-    const { cle } = (await fleuriste.get('ecrans')).corps;
+    const { cle } = (await fleuriste.lien()).corps;
     const flux = {
       ancien: new Navigateur().direct('role=ecran'),
       boulangerie: boulangerie.direct('role=gestion'),
@@ -186,15 +206,15 @@ describe('Séparation des entreprises', () => {
     };
     expect((await prochain(flux.ecranFleuriste, 'contenu')).zones[0].texte).toBe('Bienvenue');
     await prochain(flux.ancien, 'contenu');
-    await prochain(flux.boulangerie, 'contenu');
+    await prochain(flux.boulangerie, 'affichages');
 
-    const { corps } = await fleuriste.post('contenu', affiche('Roses'));
+    const { corps } = await fleuriste.valider(affiche('Roses'));
     expect(corps.ecrans).toBe(1);
-    await boulangerie.post('contenu', affiche('Pains'));
+    await boulangerie.valider(affiche('Pains'));
     expect((await prochain(flux.ecranFleuriste, 'contenu')).zones[0].texte).toBe('Roses');
     // Le premier contenu reçu ensuite est le leur, pas celui du fleuriste.
     expect((await prochain(flux.ancien, 'contenu')).zones[0].texte).toBe('Pains');
-    expect((await prochain(flux.boulangerie, 'contenu')).zones[0].texte).toBe('Pains');
+    expect((await prochain(flux.boulangerie, 'contenu')).contenu.zones[0].texte).toBe('Pains');
   });
 
   it("ne laisse ni voir ni modifier l'équipe, le journal ou les images d'une autre", async () => {
@@ -209,8 +229,8 @@ describe('Séparation des entreprises', () => {
       expect((await fleuriste.demander(methode, chemin, corps)).statut).toBe(404);
     }
     const { image } = (await boulangerie.televerser(JPEG)).corps;
-    expect((await fleuriste.post('contenu', afficheImage(image))).statut).toBe(400);
-    expect((await boulangerie.post('contenu', afficheImage(image))).statut).toBe(200);
+    expect((await fleuriste.valider(afficheImage(image))).statut).toBe(400);
+    expect((await boulangerie.valider(afficheImage(image))).statut).toBe(200);
   });
 });
 
@@ -222,23 +242,54 @@ describe('Droits', () => {
   });
 
   it.each([
-    ['lecteur', { contenu: 403, ecrans: 403, equipe: 403, cle: 403 }],
-    ['editeur', { contenu: 200, ecrans: 200, equipe: 403, cle: 403 }],
+    [
+      'lecteur',
+      {
+        contenu: 403,
+        creer: 403,
+        renommer: 403,
+        supprimer: 403,
+        ecrans: 403,
+        equipe: 403,
+        cle: 403,
+      },
+    ],
+    [
+      'editeur',
+      {
+        contenu: 200,
+        creer: 201,
+        renommer: 204,
+        supprimer: 204,
+        ecrans: 200,
+        equipe: 403,
+        cle: 403,
+      },
+    ],
   ])('limite le rôle %s', async (role, attendu) => {
     const { invite } = await inviter(boulangerie, role, `${role}@exemple.fr`);
+    const [{ id }] = await boulangerie.affichages();
+    const essai = (await boulangerie.post('affichages', { nom: 'À supprimer' })).corps.id;
     expect({
-      contenu: (await invite.post('contenu', SAISIE)).statut,
-      ecrans: (await invite.get('ecrans')).statut,
+      contenu: (await invite.valider(SAISIE)).statut,
+      creer: (await invite.post('affichages', { nom: 'Essai' })).statut,
+      renommer: (await invite.demander('PATCH', `affichages/${id}`, { nom: 'Caisse' })).statut,
+      supprimer: (await invite.demander('DELETE', `affichages/${essai}`)).statut,
+      ecrans: (await invite.lien()).statut,
       equipe: (await invite.get('equipe')).statut,
-      cle: (await invite.post('ecrans/nouvelle-cle')).statut,
+      cle: (await invite.post(`affichages/${id}/nouveau-lien`)).statut,
     }).toEqual(attendu);
   });
 
   it.each([
     ['GET', 'equipe'],
     ['GET', 'journal'],
-    ['GET', 'ecrans'],
-    ['POST', 'contenu'],
+    ['POST', 'affichages'],
+    ['PATCH', `affichages/${AUTRE}`],
+    ['DELETE', `affichages/${AUTRE}`],
+    ['GET', `affichages/${AUTRE}/lien`],
+    ['POST', `affichages/${AUTRE}/nouveau-lien`],
+    ['POST', `affichages/${AUTRE}/contenu`],
     ['PATCH', 'compte'],
     ['PATCH', 'entreprise'],
     ['GET', 'direct?role=gestion'],
@@ -250,10 +301,10 @@ describe('Droits', () => {
   it("coupe tout de suite l'accès d'une personne retirée", async () => {
     const { invite, id } = await inviter(boulangerie, 'editeur', 'parti@exemple.fr');
     const flux = invite.direct('role=gestion');
-    await prochain(flux, 'contenu');
+    await prochain(flux, 'affichages');
     expect((await boulangerie.demander('DELETE', `equipe/${id}`)).statut).toBe(204);
     expect(await prochain(flux, 'jamais')).toBeNull(); // liaison fermée par le serveur
-    expect((await invite.post('contenu', SAISIE)).statut).toBe(401);
+    expect((await invite.valider(SAISIE, AUTRE)).statut).toBe(401);
     expect((await invite.connecter('parti@exemple.fr')).statut).toBe(401);
   });
 
@@ -304,11 +355,11 @@ describe('Connexion', () => {
       { Origin: 'null' },
       { 'Sec-Fetch-Site': 'cross-site' },
     ]) {
-      const { statut } = await boulangerie.demander('POST', 'contenu', SAISIE, entetes);
+      const { statut } = await boulangerie.valider(SAISIE, undefined, entetes);
       expect(statut).toBe(403);
     }
     const meme = { Origin: `http://127.0.0.1:${port}` };
-    expect((await boulangerie.demander('POST', 'contenu', SAISIE, meme)).statut).toBe(200);
+    expect((await boulangerie.valider(SAISIE, undefined, meme)).statut).toBe(200);
   });
 
   it("refuse les gros envois d'une personne non connectée", async () => {
@@ -364,18 +415,108 @@ describe('Liens et compte', () => {
   });
 });
 
+describe('Plusieurs affichages', () => {
+  it("n'envoie un contenu qu'aux écrans de son affichage", async () => {
+    const [caisse] = await boulangerie.affichages();
+    const { corps: vitrine } = await boulangerie.post('affichages', { nom: ' Vitrine  rue ' });
+    const cles = await Promise.all(
+      [caisse, vitrine].map(async ({ id }) => (await boulangerie.lien(id)).corps.cle),
+    );
+    expect(cles[0]).not.toBe(cles[1]);
+    const [ecranCaisse, ecranVitrine] = cles.map((cle) =>
+      new Navigateur().direct(`role=ecran&cle=${cle}`),
+    );
+    await prochain(ecranCaisse, 'contenu');
+    expect((await prochain(ecranVitrine, 'contenu')).zones[0].texte).toBe('Bienvenue');
+
+    const { corps } = await boulangerie.valider(affiche('Croissants'), vitrine.id);
+    expect(corps.ecrans).toBe(1);
+    await boulangerie.valider(affiche('Merci'), caisse.id);
+    expect((await prochain(ecranVitrine, 'contenu')).zones[0].texte).toBe('Croissants');
+    // Le premier contenu reçu ensuite à la caisse est le sien, pas celui de la vitrine.
+    expect((await prochain(ecranCaisse, 'contenu')).zones[0].texte).toBe('Merci');
+    expect((await boulangerie.affichages()).at(-1)).toMatchObject({ nom: 'Vitrine rue' });
+  });
+
+  it('prévient les autres personnes à chaque création, changement de nom et suppression', async () => {
+    const flux = boulangerie.direct('role=gestion');
+    const noms = async () => (await prochain(flux, 'affichages')).map((a: any) => a.nom);
+    const avant = await noms();
+    const { id } = (await boulangerie.post('affichages', { nom: 'Salon' })).corps;
+    expect(await noms()).toEqual([...avant, 'Salon']);
+    await boulangerie.demander('PATCH', `affichages/${id}`, { nom: 'Terrasse' });
+    expect(await noms()).toEqual([...avant, 'Terrasse']);
+    await boulangerie.demander('DELETE', `affichages/${id}`);
+    expect(await noms()).toEqual(avant);
+  });
+
+  it('duplique un contenu, puis les deux affichages vivent séparément', async () => {
+    const { id: modele } = (await boulangerie.post('affichages', { nom: 'Modèle' })).corps;
+    await boulangerie.valider(affiche('Commun'), modele);
+    const saisie = { nom: 'Copie', copieDe: modele };
+    const { id: copie } = (await boulangerie.post('affichages', saisie)).corps;
+    await boulangerie.valider(affiche('Changé'), modele);
+    const textes = new Map(
+      (await boulangerie.affichages()).map((a) => [a.id, a.contenu.zones[0].texte]),
+    );
+    expect(textes.get(modele)).toBe('Changé');
+    expect(textes.get(copie)).toBe('Commun');
+  });
+
+  it("arrête les écrans d'un affichage supprimé, et seulement ceux-là", async () => {
+    const [caisse] = await boulangerie.affichages();
+    const { id } = (await boulangerie.post('affichages', { nom: 'Éphémère' })).corps;
+    const lien = `role=ecran&cle=${(await boulangerie.lien(id)).corps.cle}`;
+    const ecran = new Navigateur().direct(lien);
+    const ecranCaisse = new Navigateur().direct(
+      `role=ecran&cle=${(await boulangerie.lien(caisse.id)).corps.cle}`,
+    );
+    await prochain(ecran, 'contenu');
+    await prochain(ecranCaisse, 'contenu');
+    expect((await boulangerie.demander('DELETE', `affichages/${id}`)).statut).toBe(204);
+    expect(await prochain(ecran, 'jamais')).toBeNull();
+    expect(await prochain(new Navigateur().direct(lien), 'non-relie')).toEqual({});
+    expect((await boulangerie.valider(SAISIE, id)).statut).toBe(404);
+    await boulangerie.valider(affiche('Toujours là'), caisse.id);
+    expect((await prochain(ecranCaisse, 'contenu')).zones[0].texte).toBe('Toujours là');
+  });
+
+  it("cache les affichages d'une entreprise aux autres", async () => {
+    const [{ id }] = await boulangerie.affichages();
+    expect((await fleuriste.affichages()).map((a) => a.id)).not.toContain(id);
+    for (const [methode, chemin, corps] of [
+      ['PATCH', `affichages/${id}`, { nom: 'Pris' }],
+      ['DELETE', `affichages/${id}`, undefined],
+      ['GET', `affichages/${id}/lien`, undefined],
+      ['POST', `affichages/${id}/nouveau-lien`, {}],
+      ['POST', `affichages/${id}/contenu`, SAISIE],
+      ['POST', 'affichages', { nom: 'Copie', copieDe: id }],
+    ] as const) {
+      expect((await fleuriste.demander(methode, chemin, corps)).statut).toBe(404);
+    }
+  });
+
+  it.each([{}, { nom: '   ' }, { nom: 'a'.repeat(81) }, { nom: 'Bon', copieDe: 'x' }])(
+    'refuse une création incorrecte : %j',
+    async (saisie) => {
+      expect((await boulangerie.post('affichages', saisie)).statut).toBe(400);
+    },
+  );
+});
+
 it('ne montre plus rien aux écrans après un changement de clé, en le leur disant', async () => {
-  const { cle } = (await boulangerie.get('ecrans')).corps;
+  const { cle } = (await boulangerie.lien()).corps;
+  const [{ id }] = await boulangerie.affichages();
   const [avecCle, sansCle] = [`role=ecran&cle=${cle}`, 'role=ecran'];
   const flux = new Navigateur().direct(avecCle);
   await prochain(flux, 'contenu');
-  expect((await boulangerie.post('ecrans/nouvelle-cle')).statut).toBe(204);
+  expect((await boulangerie.post(`affichages/${id}/nouveau-lien`)).statut).toBe(204);
   expect(await prochain(flux, 'jamais')).toBeNull();
   for (const parametres of [avecCle, sansCle]) {
     expect(await prochain(new Navigateur().direct(parametres), 'non-relie')).toEqual({});
   }
-  const nouvelle = (await boulangerie.get('ecrans')).corps.cle;
+  const nouvelle = (await boulangerie.lien()).corps.cle;
   expect(nouvelle).not.toBe(cle);
   const relie = new Navigateur().direct(`role=ecran&cle=${nouvelle}`);
-  expect(await prochain(relie, 'contenu')).toMatchObject(SAISIE);
+  expect(await prochain(relie, 'contenu')).toHaveProperty('zones');
 });

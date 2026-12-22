@@ -7,8 +7,9 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { and, asc, eq, gt, isNotNull } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNotNull } from 'drizzle-orm';
 import { BaseService } from '../base/base.service.js';
+import { affichages } from '../base/schema.js';
 import { entreprises, liens, type Role, utilisateurs } from '../base/schema-comptes.js';
 import type {
   ChangerMotDePasseDto,
@@ -70,11 +71,21 @@ export class ComptesService {
             : await tx
                 .update(entreprises)
                 .set({ nom })
-                .where(eq(entreprises.ecransSansCle, true))
+                .where(
+                  inArray(
+                    entreprises.id,
+                    tx
+                      .select({ id: affichages.entrepriseId })
+                      .from(affichages)
+                      .where(eq(affichages.sansCle, true)),
+                  ),
+                )
                 .returning({ id: entreprises.id });
           const { id: entrepriseId } =
             reprise ??
             (await tx.insert(entreprises).values({ nom }).returning({ id: entreprises.id }))[0];
+          if (!reprise)
+            await tx.insert(affichages).values({ entrepriseId, nom: 'Affichage principal' });
           const [cree] = await tx
             .insert(utilisateurs)
             .values({ entrepriseId, nom: saisie.nom, email, role: 'administrateur', motDePasse })

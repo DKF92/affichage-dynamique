@@ -56,9 +56,10 @@ async function lancer() {
 
 let cookie: string;
 let cle: string;
+let affichage: string;
 
 const valider = (corps: unknown, type = 'application/json') =>
-  fetch(`${base}/api/contenu`, {
+  fetch(`${base}/api/affichages/${affichage}/contenu`, {
     method: 'POST',
     headers: { 'Content-Type': type, Cookie: cookie },
     body: JSON.stringify(corps),
@@ -88,10 +89,13 @@ async function* ecouter(role: string) {
     }
   }
 }
+// Un écran reçoit son contenu ; la gestion, la liste des affichages au départ,
+// puis { affichage, contenu } à chaque changement.
 async function prochainContenu(flux: ReturnType<typeof ecouter>) {
   for (;;) {
     const { value } = await flux.next();
-    if (value!.type === 'contenu') return value!.data;
+    if (value!.type === 'contenu') return value!.data.contenu ?? value!.data;
+    if (value!.type === 'affichages') return value!.data[0].contenu;
   }
 }
 
@@ -109,7 +113,9 @@ beforeAll(async () => {
     }),
   });
   cookie = reponse.headers.get('set-cookie')!.split(';')[0];
-  cle = (await (await fetch(`${base}/api/ecrans`, { headers: { Cookie: cookie } })).json()).cle;
+  affichage = (await ecouter('gestion').next()).value!.data[0].id;
+  const lien = `${base}/api/affichages/${affichage}/lien`;
+  cle = (await (await fetch(lien, { headers: { Cookie: cookie } })).json()).cle;
 }, 60_000);
 afterAll(() => app.close());
 

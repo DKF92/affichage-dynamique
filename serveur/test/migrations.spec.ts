@@ -33,6 +33,12 @@ it("transforme les anciens contenus en zones, de l'image vers le texte", async (
     places: { portrait: { y: 5, h: 14 }, paysage: { y: 71 } },
   });
   expect(rows[0].zones[2].places).toMatchObject({ portrait: { y: 19 }, paysage: { y: 85 } });
+  // Tous les contenus rejoignent un seul affichage, qui garde les écrans sans clé.
+  const { rows: affichages } = await client.query(
+    `SELECT DISTINCT nom, sans_cle, length(cle) AS cle FROM affichages
+     JOIN contenus ON affichage_id = affichages.id`,
+  );
+  expect(affichages).toEqual([{ nom: 'Affichage principal', sans_cle: true, cle: 12 }]);
   expect(rows[1].zones).toHaveLength(1);
   expect(rows[1].zones[0]).toMatchObject({
     couleur: '#111111',

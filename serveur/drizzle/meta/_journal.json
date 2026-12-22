@@ -29,6 +29,13 @@
       "when": 1797965938814,
       "tag": "0003_sans_anciens_champs",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797975389656,
+      "tag": "0004_affichages",
+      "breakpoints": true
     }
   ]
 }
