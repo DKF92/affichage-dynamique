@@ -54,7 +54,7 @@ function recevoir(contenu: Contenu) {
     () => {
       if (attendu !== contenu) return;
       affiche = contenu;
-      garder('contenu', contenu);
+      garder(MEMOIRE, contenu);
       dessiner();
     },
     () =>
@@ -67,16 +67,30 @@ function recevoir(contenu: Contenu) {
 // La clé relie l'écran à son entreprise. Elle arrive dans l'adresse, puis reste en mémoire.
 const ancienneCle = lireMemoire<string>('cle');
 const cle = (/[?&]cle=([^&]+)/.exec(location.search) || [])[1] || ancienneCle;
-if (cle !== ancienneCle) {
-  garder('cle', cle);
-  garder('contenu', null); // ne pas montrer l'affiche d'une autre entreprise
+if (cle !== ancienneCle) garder('cle', cle);
+// Une mémoire par clé : deux affichages ouverts dans le même navigateur ne se mélangent pas.
+const MEMOIRE = 'contenu:' + (cle || '');
+
+// L'application a été mise à jour pendant que cet écran restait ouvert : son ancien programme ne
+// saurait pas forcément dessiner les nouvelles affiches. Un seul essai par version, pour ne pas
+// recharger sans fin ; et seulement si la page répond, pour ne jamais laisser une page d'erreur.
+function verifierProgramme({ numero }: { numero: string }) {
+  if (!numero || numero === document.documentElement.dataset.programme) return;
+  fetch('/ecran/', { cache: 'no-store' })
+    .then((reponse) => {
+      if (!reponse.ok || sessionStorage.getItem('programme') === numero) return;
+      sessionStorage.setItem('programme', numero); // propre à cet onglet
+      location.reload();
+    })
+    .catch(() => {}); // serveur reparti ou mémoire indisponible : l'affiche reste telle quelle
 }
 
-const memoire = lireMemoire<Contenu>('contenu');
+const memoire = lireMemoire<Contenu>(MEMOIRE);
 if (memoire?.zones) recevoir(memoire); // une mémoire d'avant les zones est ignorée
 ouvrirDirect(
   'ecran',
   {
+    programme: verifierProgramme,
     contenu: (contenu) => {
       nonRelie.hidden = true;
       recevoir(contenu);
@@ -86,7 +100,7 @@ ouvrirDirect(
     },
     nonRelie: () => {
       attendu = affiche = null;
-      garder('contenu', null);
+      garder(MEMOIRE, null);
       effacerAffiche(cadre);
       nonRelie.hidden = false;
     },

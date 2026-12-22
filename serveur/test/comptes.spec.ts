@@ -364,6 +364,14 @@ describe('Liens et compte', () => {
   });
 });
 
+it("annonce d'abord à chaque écran la page installée, même s'il n'est pas relié", async () => {
+  const { cle } = (await fleuriste.get('ecrans')).corps;
+  for (const parametres of [`role=ecran&cle=${cle}`, 'role=ecran&cle=000000000000']) {
+    const { value } = await new Navigateur().direct(parametres).next();
+    expect(value).toEqual({ type: 'programme', data: { numero: expect.any(String) } });
+  }
+});
+
 it('ne montre plus rien aux écrans après un changement de clé, en le leur disant', async () => {
   const { cle } = (await boulangerie.get('ecrans')).corps;
   const [avecCle, sansCle] = [`role=ecran&cle=${cle}`, 'role=ecran'];
