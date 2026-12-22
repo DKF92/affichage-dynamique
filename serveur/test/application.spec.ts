@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { guiderAccueil } from '../src/accueil.js';
 import { AppModule } from '../src/app.module.js';
 import { configurer } from '../src/configurer.js';
 
@@ -119,3 +120,18 @@ it('conserve le contenu après un redémarrage', async () => {
   await lancer();
   expect((await prochainContenu(ecouter('ecran'))).titre).toBe('Conservé');
 }, 60_000);
+
+it.each([
+  { adresseAngular: 'http://localhost:4201', statut: 302 },
+  { adresseAngular: undefined, statut: 503 },
+])('guide vers la bonne page quand la page de saisie manque : %j', async (cas) => {
+  const module = await Test.createTestingModule({}).compile();
+  const vide = module.createNestApplication<NestExpressApplication>();
+  guiderAccueil(vide, { adresseAngular: cas.adresseAngular, gestion: '/dossier-absent' });
+  await vide.listen(0, '127.0.0.1');
+  const { port } = vide.getHttpServer().address() as AddressInfo;
+  const reponse = await fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' });
+  expect(reponse.status).toBe(cas.statut);
+  expect(reponse.headers.get('location')).toBe(cas.adresseAngular ?? null);
+  await vide.close();
+});
