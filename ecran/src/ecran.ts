@@ -1,14 +1,29 @@
-'use strict';
-const cadre = document.getElementById('cadre');
-const reglages = document.getElementById('reglages');
-const horsLiaison = document.getElementById('hors-liaison');
+import { dessinerAffiche } from '../../commun/affiche';
+import type { Contenu } from '../../commun/contenu';
+import { ouvrirDirect } from '../../commun/direct';
 
-const lireMemoire = (cle) => { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } };
-const garder = (cle, valeur) => { try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* mémoire indisponible */ } };
+const cadre = document.getElementById('cadre')!;
+const reglages = document.getElementById('reglages')!;
+const horsLiaison = document.getElementById('hors-liaison')!;
 
-let affiche = null; // contenu visible en ce moment
-let attendu = null; // dernier contenu reçu
-let rotation = lireMemoire('rotation') || 0;
+function lireMemoire<T>(cle: string): T | null {
+  try {
+    return JSON.parse(localStorage.getItem(cle) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+function garder(cle: string, valeur: unknown) {
+  try {
+    localStorage.setItem(cle, JSON.stringify(valeur));
+  } catch {
+    /* mémoire indisponible */
+  }
+}
+
+let affiche: Contenu | null = null; // contenu visible en ce moment
+let attendu: Contenu | null = null; // dernier contenu reçu
+let rotation = lireMemoire<number>('rotation') || 0;
 
 function dessiner() {
   if (!affiche) return;
@@ -22,7 +37,7 @@ function dessiner() {
 }
 
 // L'ancien contenu reste visible tant que la nouvelle image n'est pas téléchargée.
-function recevoir(contenu) {
+function recevoir(contenu: Contenu) {
   attendu = contenu;
   const montrer = () => {
     if (attendu !== contenu) return;
@@ -33,25 +48,29 @@ function recevoir(contenu) {
   if (!contenu.image) return montrer();
   const image = new Image();
   image.onload = montrer;
-  image.onerror = () => setTimeout(() => { if (attendu === contenu) recevoir(contenu); }, 5000);
+  image.onerror = () =>
+    setTimeout(() => {
+      if (attendu === contenu) recevoir(contenu);
+    }, 5000);
   image.src = contenu.image;
 }
 
-const memoire = lireMemoire('contenu');
+const memoire = lireMemoire<Contenu>('contenu');
 if (memoire) recevoir(memoire);
 ouvrirDirect('ecran', {
   contenu: recevoir,
-  postes: () => {},
-  etat: (relie) => { horsLiaison.hidden = relie; },
+  etat: (relie) => {
+    horsLiaison.hidden = relie;
+  },
 });
 window.addEventListener('resize', dessiner);
 
-let minuterie;
+let minuterie: number | undefined;
 function montrerReglages() {
   reglages.hidden = false;
   document.body.style.cursor = 'auto';
   clearTimeout(minuterie);
-  minuterie = setTimeout(() => {
+  minuterie = window.setTimeout(() => {
     reglages.hidden = true;
     document.body.style.cursor = 'none';
   }, 4000);
@@ -59,12 +78,15 @@ function montrerReglages() {
 ['mousemove', 'touchstart', 'keydown'].forEach((e) => window.addEventListener(e, montrerReglages));
 montrerReglages();
 
-document.getElementById('plein-ecran').onclick = () => {
+document.getElementById('plein-ecran')!.onclick = () => {
   if (document.fullscreenElement) document.exitFullscreen();
   else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
 };
-document.getElementById('tourner').onclick = () => {
+document.getElementById('tourner')!.onclick = () => {
   rotation = (rotation + 90) % 360;
   garder('rotation', rotation);
   dessiner();
 };
+
+if ('serviceWorker' in navigator)
+  navigator.serviceWorker.register('/ecran/hors-ligne.js').catch(() => {});

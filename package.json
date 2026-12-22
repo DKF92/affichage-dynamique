@@ -1,12 +1,26 @@
 {
   "name": "affichage-dynamique",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Saisir un contenu, cliquer sur Valider, tous les écrans se mettent à jour.",
-  "main": "serveur.js",
+  "workspaces": [
+    "serveur",
+    "gestion",
+    "ecran"
+  ],
   "scripts": {
-    "start": "node serveur.js",
-    "test": "node --test"
+    "build": "npm run build --workspaces",
+    "start": "npm start --workspace serveur",
+    "dev": "concurrently -n serveur,gestion,ecran -c green,blue,magenta \"npm run dev -w serveur\" \"npm run dev -w gestion\" \"npm run dev -w ecran\"",
+    "test": "npm test --workspaces --if-present",
+    "format": "prettier --write ."
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2"
+  }
 }

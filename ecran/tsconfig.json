@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["ES2017", "DOM", "DOM.Iterable"],
+    "module": "preserve",
+    "strict": true,
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,43 @@
+/* Affiche, commune à l'aperçu et à l'écran */
+.scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.image-fond,
+.image-entiere {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.image-fond {
+  object-fit: cover;
+  filter: blur(40px) brightness(0.7);
+  transform: scale(1.1);
+}
+.image-entiere {
+  object-fit: contain;
+}
+.bloc-texte {
+  position: absolute;
+  width: max-content;
+  padding: 0.4em 0.5em;
+  border-radius: 0.2em;
+  text-align: center;
+  line-height: 1.15;
+}
+.bloc-texte .titre {
+  font-weight: 700;
+}
+.bloc-texte .message {
+  font-size: 0.6em;
+  white-space: pre-line;
+}
+.bloc-texte .titre + .message {
+  margin-top: 0.4em;
+}

@@ -1,0 +1,11 @@
+{
+  "/api": {
+    "target": "http://localhost:4321"
+  },
+  "/images": {
+    "target": "http://localhost:4321"
+  },
+  "/ecran": {
+    "target": "http://localhost:4321"
+  }
+}

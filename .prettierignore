@@ -1,0 +1,7 @@
+node_modules
+dist
+donnees
+.angular
+serveur/drizzle
+package-lock.json
+*.md
