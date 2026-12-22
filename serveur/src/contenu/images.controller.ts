@@ -1,4 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
+import { Droit, Moi } from '../comptes/acces.guard.js';
+import type { Connecte } from '../comptes/sessions.service.js';
 import { ImagesService } from './images.service.js';
 
 @Controller('api/images')
@@ -7,7 +9,8 @@ export class ImagesController {
 
   // Appelé dès qu'une image est ajoutée dans l'éditeur. Les écrans ne la montrent qu'après « Valider ».
   @Post()
-  async ajouter(@Body() octets: unknown) {
-    return { image: await this.images.enregistrer(octets) };
+  @Droit('publier')
+  async ajouter(@Moi() moi: Connecte, @Body() octets: unknown) {
+    return { image: await this.images.enregistrer(moi.entrepriseId, octets) };
   }
 }

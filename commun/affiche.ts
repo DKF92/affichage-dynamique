@@ -100,6 +100,11 @@ export function dessinerAffiche(
   return tailles;
 }
 
+export function effacerAffiche(cadre: HTMLElement) {
+  etats.delete(cadre);
+  cadre.textContent = '';
+}
+
 function dessinerZone(dessin: Dessin, format: Format, L: number, H: number) {
   const { zone, element } = dessin;
   const { x, y, l, h, rotation } = zone.places[format];

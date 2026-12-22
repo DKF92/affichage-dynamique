@@ -218,12 +218,8 @@ label {
     font-size: 14px;
   }
   #retour {
-    flex-basis: 100%;
-    order: 1;
+    flex-basis: 50%;
     text-align: left;
-  }
-  #retour:empty {
-    display: none;
   }
   .barre .icone {
     width: 34px;

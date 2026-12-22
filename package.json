@@ -12,6 +12,7 @@
     "build": "npm run build --workspaces",
     "start": "npm start --workspace serveur",
     "dev": "node outils/developper.mjs",
+    "mot-de-passe": "npm run build -w serveur && npm run --silent mot-de-passe -w serveur --",
     "test": "npm test --workspaces --if-present",
     "format": "prettier --write ."
   },

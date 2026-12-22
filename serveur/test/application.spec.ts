@@ -37,6 +37,7 @@ const affiche = (...zones: unknown[]) => ({ couleur: '#112233', zones });
 const SAISIE = affiche(texte('-20 %'));
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+const AUTRE = '00000000-0000-4000-8000-000000000000'; // une autre entreprise
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
 
 let app: NestExpressApplication;
@@ -44,28 +45,36 @@ let base: string;
 
 async function lancer() {
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  app = module.createNestApplication<NestExpressApplication>({ forceCloseConnections: true });
+  app = module.createNestApplication<NestExpressApplication>({
+    forceCloseConnections: true,
+    bodyParser: false,
+  });
   configurer(app);
   await app.listen(0, '127.0.0.1');
   base = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}`;
 }
 
+let cookie: string;
+let cle: string;
+
 const valider = (corps: unknown, type = 'application/json') =>
   fetch(`${base}/api/contenu`, {
     method: 'POST',
-    headers: { 'Content-Type': type },
+    headers: { 'Content-Type': type, Cookie: cookie },
     body: JSON.stringify(corps),
   });
 
 const televerser = (octets: Buffer, type: string) =>
   fetch(`${base}/api/images`, {
     method: 'POST',
-    headers: { 'Content-Type': type },
+    headers: { 'Content-Type': type, Cookie: cookie },
     body: new Uint8Array(octets),
   });
 
 async function* ecouter(role: string) {
-  const reponse = await fetch(`${base}/api/direct?role=${role}`);
+  const reponse = await fetch(`${base}/api/direct?role=${role}&cle=${cle}`, {
+    headers: { Cookie: cookie },
+  });
   let texte = '';
   for await (const morceau of reponse.body!.pipeThrough(new TextDecoderStream())) {
     texte += morceau;
@@ -89,6 +98,18 @@ async function prochainContenu(flux: ReturnType<typeof ecouter>) {
 beforeAll(async () => {
   process.env.DOSSIER_DONNEES = mkdtempSync(join(tmpdir(), 'affichage-'));
   await lancer();
+  const reponse = await fetch(`${base}/api/inscription`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      entreprise: 'Boulangerie',
+      nom: 'Ana',
+      email: 'ana@exemple.fr',
+      motDePasse: 'trois petits pains',
+    }),
+  });
+  cookie = reponse.headers.get('set-cookie')!.split(';')[0];
+  cle = (await (await fetch(`${base}/api/ecrans`, { headers: { Cookie: cookie } })).json()).cle;
 }, 60_000);
 afterAll(() => app.close());
 
@@ -116,7 +137,7 @@ it.each([
   [PNG, 'image/png', 'png'],
 ])("enregistre l'image puis l'affiche : %#", async (octets, type, extension) => {
   const { image: adresse } = await (await televerser(octets, type)).json();
-  expect(adresse).toMatch(new RegExp(`^/images/[a-f0-9]{64}\\.${extension}$`));
+  expect(adresse).toMatch(new RegExp(`^/images/[a-f0-9-]{36}/[a-f0-9]{64}\\.${extension}$`));
   expect((await fetch(base + adresse)).headers.get('content-type')).toBe(type);
   const reponse = await (await valider(affiche(image(adresse)))).json();
   expect(reponse.contenu.zones[0].image).toBe(adresse);
@@ -147,6 +168,7 @@ it.each([
   [affiche(image('https://exemple.fr/a.jpg')), 'Image incorrecte.'],
   [affiche(image('/images/../base/PG_VERSION')), 'Image incorrecte.'],
   [affiche(image(`/images/${'a'.repeat(64)}.jpg`)), /n'existe plus/],
+  [affiche(image(`/images/${AUTRE}/${'a'.repeat(64)}.jpg`)), 'Image incorrecte.'],
   [affiche(null), /./],
   [{ ...SAISIE, couleur: '#123' }, 'Couleur incorrecte.'],
   [{ couleur: '#112233', zones: 'x' }, /./],
@@ -164,7 +186,10 @@ it("refuse un envoi qui n'est pas du JSON", async () => {
 it.each(['/package.json', '/donnees/base/PG_VERSION', '/images/..%2fbase%2fPG_VERSION'])(
   'ne donne pas accès aux fichiers du serveur : %s',
   async (chemin) => {
-    expect((await fetch(base + chemin)).status).toBeGreaterThanOrEqual(400);
+    const reponse = await fetch(base + chemin);
+    // Une adresse inconnue peut ouvrir la page de gestion, jamais le fichier lui-même.
+    const page = reponse.headers.get('content-type')?.startsWith('text/html');
+    expect(reponse.status >= 400 || page).toBe(true);
   },
 );
 

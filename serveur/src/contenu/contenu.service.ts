@@ -1,7 +1,8 @@
-import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
-import { desc } from 'drizzle-orm';
+import { Injectable } from '@nestjs/common';
+import { desc, eq } from 'drizzle-orm';
 import { BaseService } from '../base/base.service.js';
 import { contenus } from '../base/schema.js';
+import type { Connecte } from '../comptes/sessions.service.js';
 import { DirectService } from '../direct/direct.service.js';
 import { ImagesService } from './images.service.js';
 import type { ValiderContenuDto } from './valider-contenu.dto.js';
@@ -46,8 +47,9 @@ const COLONNES = {
 };
 
 @Injectable()
-export class ContenuService implements OnApplicationBootstrap {
-  private actuel = CONTENU_INITIAL;
+export class ContenuService {
+  // Contenu montré en ce moment, par entreprise.
+  private readonly actuels = new Map<string, Contenu>();
 
   // NestJS fournit ces services tout seul, comme l'injection de dépendances d'Angular.
   constructor(
@@ -56,33 +58,41 @@ export class ContenuService implements OnApplicationBootstrap {
     private readonly direct: DirectService,
   ) {}
 
-  async onApplicationBootstrap() {
+  async charger(entrepriseId: string) {
+    if (this.actuels.has(entrepriseId)) return;
     const [dernier] = await this.base.db
       .select(COLONNES)
       .from(contenus)
+      .where(eq(contenus.entrepriseId, entrepriseId))
       .orderBy(desc(contenus.version))
       .limit(1);
-    if (dernier) this.actuel = dernier;
+    if (dernier) this.retenir(entrepriseId, dernier);
   }
 
-  lire(): Contenu {
-    return this.actuel;
+  lire(entrepriseId: string): Contenu {
+    return this.actuels.get(entrepriseId) ?? CONTENU_INITIAL;
   }
 
-  async valider(saisie: ValiderContenuDto): Promise<Contenu> {
+  // Si deux personnes valident au même instant, la version la plus récente l'emporte partout.
+  private retenir(entrepriseId: string, contenu: Contenu): boolean {
+    if (contenu.version <= this.lire(entrepriseId).version) return false;
+    this.actuels.set(entrepriseId, contenu);
+    return true;
+  }
+
+  async valider(moi: Connecte, saisie: ValiderContenuDto): Promise<Contenu> {
+    const { entrepriseId } = moi;
     const { couleur, zones } = saisie;
     for (const zone of zones) {
-      if (zone.type === 'image') this.images.verifier(zone.image);
+      if (zone.type === 'image') this.images.verifier(entrepriseId, zone.image);
     }
     const [nouveau] = await this.base.db
       .insert(contenus)
-      .values({ couleur, zones })
+      .values({ entrepriseId, auteurId: moi.id, couleur, zones })
       .returning(COLONNES);
 
-    // Si deux personnes valident au même instant, la version la plus récente l'emporte partout.
-    if (nouveau.version > this.actuel.version) {
-      this.actuel = nouveau;
-      this.direct.diffuser('contenu', nouveau);
+    if (this.retenir(entrepriseId, nouveau)) {
+      this.direct.diffuser(entrepriseId, 'contenu', nouveau);
     }
     return nouveau;
   }

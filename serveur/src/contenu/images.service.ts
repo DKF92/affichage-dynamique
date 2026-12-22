@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { CHEMINS } from '../chemins.js';
@@ -19,23 +19,28 @@ export class ImagesService {
     mkdirSync(this.dossier, { recursive: true });
   }
 
-  // Retourne l'adresse de l'image, par exemple /images/ab12….jpg
-  async enregistrer(octets: unknown): Promise<string> {
+  // Retourne l'adresse de l'image, par exemple /images/<entreprise>/ab12….jpg
+  async enregistrer(entrepriseId: string, octets: unknown): Promise<string> {
     if (!Buffer.isBuffer(octets)) throw new BadRequestException('Image incorrecte.');
     const format = Object.entries(SIGNATURES).find(([, debut]) =>
       octets.subarray(0, debut.length).equals(debut),
     )?.[0];
     if (!format) throw new BadRequestException('Image incorrecte.');
     const nom = `${createHash('sha256').update(octets).digest('hex')}.${format}`;
-    await writeFile(join(this.dossier, nom), octets);
-    return `/images/${nom}`;
+    await mkdir(join(this.dossier, entrepriseId), { recursive: true });
+    await writeFile(join(this.dossier, entrepriseId, nom), octets);
+    return `/images/${entrepriseId}/${nom}`;
   }
 
-  // Une affiche ne peut montrer que des images déjà enregistrées ici.
-  verifier(adresse: string) {
-    const nom = /^\/images\/([a-f0-9]{64}\.(?:jpg|png))$/.exec(adresse)?.[1];
-    if (!nom) throw new BadRequestException('Image incorrecte.');
-    if (!existsSync(join(this.dossier, nom))) {
+  // Une affiche ne peut montrer que des images déjà enregistrées par la même entreprise.
+  verifier(entrepriseId: string, adresse: string) {
+    // Sans dossier d'entreprise : image enregistrée avant les comptes.
+    const [, chemin, proprietaire = entrepriseId] =
+      /^\/images\/((?:([a-f0-9-]{36})\/)?[a-f0-9]{64}\.(?:jpg|png))$/.exec(adresse) ?? [];
+    if (!chemin || proprietaire !== entrepriseId) {
+      throw new BadRequestException('Image incorrecte.');
+    }
+    if (!existsSync(join(this.dossier, chemin))) {
       throw new BadRequestException("Une image n'existe plus, choisissez-la de nouveau.");
     }
   }

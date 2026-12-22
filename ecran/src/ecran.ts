@@ -1,9 +1,10 @@
-import { dessinerAffiche } from '../../commun/affiche';
+import { dessinerAffiche, effacerAffiche } from '../../commun/affiche';
 import type { Contenu } from '../../commun/contenu';
 import { ouvrirDirect } from '../../commun/direct';
 
 const cadre = document.getElementById('cadre')!;
 const reglages = document.getElementById('reglages')!;
+const nonRelie = document.getElementById('non-relie')!;
 const horsLiaison = document.getElementById('hors-liaison')!;
 
 function lireMemoire<T>(cle: string): T | null {
@@ -63,14 +64,35 @@ function recevoir(contenu: Contenu) {
   );
 }
 
+// La clé relie l'écran à son entreprise. Elle arrive dans l'adresse, puis reste en mémoire.
+const ancienneCle = lireMemoire<string>('cle');
+const cle = (/[?&]cle=([^&]+)/.exec(location.search) || [])[1] || ancienneCle;
+if (cle !== ancienneCle) {
+  garder('cle', cle);
+  garder('contenu', null); // ne pas montrer l'affiche d'une autre entreprise
+}
+
 const memoire = lireMemoire<Contenu>('contenu');
 if (memoire?.zones) recevoir(memoire); // une mémoire d'avant les zones est ignorée
-ouvrirDirect('ecran', {
-  contenu: recevoir,
-  etat: (relie) => {
-    horsLiaison.hidden = relie;
+ouvrirDirect(
+  'ecran',
+  {
+    contenu: (contenu) => {
+      nonRelie.hidden = true;
+      recevoir(contenu);
+    },
+    etat: (relie) => {
+      horsLiaison.hidden = relie;
+    },
+    nonRelie: () => {
+      attendu = affiche = null;
+      garder('contenu', null);
+      effacerAffiche(cadre);
+      nonRelie.hidden = false;
+    },
   },
-});
+  cle,
+);
 window.addEventListener('resize', () => dessiner());
 // La taille des textes dépend de la police : on la recalcule quand une police vient d'arriver.
 document.fonts?.addEventListener('loadingdone', () => dessiner(true));
