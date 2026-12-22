@@ -1,4 +1,9 @@
-<h1>Équipe</h1>
+<header class="titre-page">
+  <div>
+    <h1>Équipe</h1>
+    <p class="sous-titre">Qui peut voir et changer ce que montrent vos écrans.</p>
+  </div>
+</header>
 
 @if (lien(); as l) {
 <section class="carte lien" role="status">
@@ -10,7 +15,7 @@
   </p>
   <app-copier [texte]="l.adresse" nom="Lien à transmettre" />
   <div class="actions">
-    <a class="bouton" [href]="l.courriel">Écrire un e-mail</a>
+    <a class="bouton" [href]="l.courriel"><app-icone nom="courriel" />Écrire un e-mail</a>
     <button type="button" class="bouton" (click)="lien.set(null)">Fermer</button>
   </div>
 </section>
@@ -19,12 +24,16 @@
 <ul class="membres">
   @for (membre of membres.value(); track membre.id) {
   <li>
+    <span class="rond" aria-hidden="true">{{ initiale(membre.nom) }}</span>
     <div class="qui">
       <strong>{{ membre.nom }}</strong>
       <span>{{ membre.email }}</span>
+      @if (membre.enAttente) {
+      <span class="etiquette attention">Invitation pas encore acceptée</span>
+      }
     </div>
     @if (membre.id === session.moi()?.id) {
-    <span class="vous">Vous, administrateur</span>
+    <span class="vous"><span class="etiquette">Vous, administrateur</span></span>
     } @else {
     <select
       #liste
@@ -37,13 +46,11 @@
       }
     </select>
     <div class="actions">
-      <button type="button" class="bouton" (click)="nouveauLien(membre)">
+      <button type="button" class="bouton discret" (click)="nouveauLien(membre)">
         {{ membre.enAttente ? "Renouveler l'invitation" : 'Mot de passe oublié' }}
       </button>
-      <button type="button" class="bouton danger" (click)="retirer(membre)">Retirer</button>
+      <button type="button" class="bouton discret danger" (click)="retirer(membre)">Retirer</button>
     </div>
-    } @if (membre.enAttente) {
-    <span class="attente">Invitation pas encore acceptée</span>
     }
   </li>
   }
@@ -73,13 +80,13 @@
     </fieldset>
     <p class="erreur" role="alert">{{ envoi.erreur() }}</p>
     <button type="submit" class="bouton principal" [disabled]="envoi.enCours()">
-      Créer l'invitation
+      <app-icone nom="plus" />Créer l'invitation
     </button>
   </form>
 </section>
 
 @if (journal.value().length) {
-<section>
+<section class="carte">
   <h2>Activité récente</h2>
   <ul class="journal">
     @for (ligne of journal.value(); track ligne.id) {

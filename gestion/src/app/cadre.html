@@ -1,12 +1,12 @@
 <aside>
-  <p class="marque"><img src="icone-192.png" alt="" width="32" height="32" />Affichage dynamique</p>
+  <app-logo />
   <nav aria-label="Menu principal">
     @for (page of menu(); track page.chemin) {
     <a
       [routerLink]="page.chemin"
       routerLinkActive="actif"
       ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: true }"
+      [routerLinkActiveOptions]="{ exact: page.chemin === '/' }"
     >
       <app-icone [nom]="page.icone" />{{ page.nom }}
     </a>
@@ -14,15 +14,24 @@
   </nav>
   @if (session.moi(); as moi) {
   <div class="personne">
-    <strong>{{ moi.entreprise }}</strong>
-    <span>{{ moi.nom }}</span>
-    <button type="button" (click)="session.deconnecter()">Se déconnecter</button>
+    <span class="initiales" aria-hidden="true">{{ initiales() }}</span>
+    <span class="noms"><strong>{{ moi.nom }}</strong> {{ moi.entreprise }}</span>
+    <button
+      type="button"
+      aria-label="Se déconnecter"
+      title="Se déconnecter"
+      (click)="session.deconnecter()"
+    >
+      <app-icone nom="sortie" />
+    </button>
   </div>
   }
 </aside>
 <main>
   @if (!direct.relie()) {
-  <p class="coupure" role="status">Liaison coupée, nouvelle tentative…</p>
+  <p class="coupure" role="status">
+    <app-icone nom="coupure" />Liaison coupée, nouvelle tentative…
+  </p>
   }
   <router-outlet />
 </main>

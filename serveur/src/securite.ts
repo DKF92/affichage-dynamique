@@ -56,8 +56,12 @@ export function securiser(app: NestExpressApplication) {
 
   // Seules les personnes connectées peuvent envoyer de gros fichiers.
   const petit = express.json({ limit: '20kb' });
-  const grand = express.json({ limit: '12mb' });
+  const grand = express.json({ limit: '1mb' });
+  const image = express.raw({ type: ['image/jpeg', 'image/png'], limit: '20mb' });
   app.use('/api', (req: Requete, res: Response, suite: NextFunction) =>
     (req.moi ? grand : petit)(req, res, suite),
+  );
+  app.use('/api/images', (req: Requete, res: Response, suite: NextFunction) =>
+    req.moi ? image(req, res, suite) : suite(),
   );
 }

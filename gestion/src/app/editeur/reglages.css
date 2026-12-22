@@ -1,0 +1,187 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+label,
+legend {
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  margin-bottom: 8px;
+}
+hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--trait);
+}
+textarea,
+select {
+  display: block;
+  margin-top: 8px;
+  font-weight: 400;
+}
+input[type='range'] {
+  display: block;
+  margin-top: 4px;
+}
+button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 6px 10px;
+  color: var(--encre);
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 550;
+  transition: background 0.15s;
+}
+button:hover {
+  background: var(--creux);
+}
+button.danger {
+  color: var(--danger);
+}
+button.danger:hover {
+  background: var(--danger-pale);
+}
+
+/* Actions rapides, en tête du panneau */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 0 -8px;
+}
+.actions button {
+  flex-direction: column;
+  gap: 5px;
+  min-height: 58px;
+  padding: 4px 0;
+  border-color: transparent;
+  font-size: 12px;
+}
+.paire {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Un choix parmi plusieurs */
+.segments {
+  display: flex;
+  padding: 3px;
+  background: var(--creux);
+  border-radius: 12px;
+}
+.segments button {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 4px;
+  color: var(--encre-douce);
+  background: none;
+  border: 0;
+}
+.segments button:hover {
+  color: var(--encre);
+}
+.segments button[aria-pressed='true'] {
+  color: var(--marque);
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgb(17 22 43 / 16%);
+}
+
+/* Chaque style est écrit dans sa police */
+.polices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.polices button {
+  min-height: 48px;
+  font-size: 17px;
+  font-weight: 400;
+}
+.polices button[aria-pressed='true'] {
+  color: var(--marque);
+  background: var(--marque-pale);
+  border-color: var(--marque);
+}
+[data-police='montserrat'] {
+  font-family: 'Affiche Montserrat';
+}
+[data-police='inter'] {
+  font-family: 'Affiche Inter';
+}
+[data-police='oswald'] {
+  font-family: 'Affiche Oswald';
+}
+[data-police='playfair'] {
+  font-family: 'Affiche Playfair';
+}
+[data-police='pacifico'] {
+  font-family: 'Affiche Pacifico';
+}
+
+/* Un nom à gauche, son réglage à droite */
+.ligne,
+.valeur {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.ligne {
+  min-height: 34px;
+  cursor: pointer;
+}
+.ligne input[type='number'] {
+  width: 96px;
+  font-weight: 400;
+}
+output {
+  color: var(--encre-douce);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  margin: 0;
+  color: var(--attention);
+  font-size: 13px;
+}
+.lignes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 16px;
+}
+.lignes i {
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+}
+.lignes i:nth-child(2) {
+  width: 60%;
+}
+.lignes.centre {
+  align-items: center;
+}
+.lignes.droite {
+  align-items: flex-end;
+}

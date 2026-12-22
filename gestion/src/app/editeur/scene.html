@@ -1,0 +1,74 @@
+<h2><app-icone [nom]="format()" />{{ format() === 'portrait' ? 'Portrait' : 'Paysage' }}</h2>
+<div
+  #plan
+  class="plan"
+  [class.dessiner]="dessiner()"
+  (pointerdown)="commencer($event)"
+  (pointermove)="bouger($event)"
+  (pointerup)="finir(true)"
+  (pointercancel)="finir(false)"
+  (click)="toucher($event)"
+  (dblclick)="editer.emit()"
+>
+  <div #cadre class="cadre" aria-hidden="true"></div>
+
+  <div class="prises">
+    @for (zone of saisie().zones; track zone.id) { @let place = zone.places[format()];
+    <div
+      class="prise"
+      role="button"
+      tabindex="0"
+      [attr.data-zone]="zone.id"
+      [attr.aria-label]="nommer(zone)"
+      [attr.aria-pressed]="zone.id === selection()"
+      [class.choisie]="active() && zone.id === selection()"
+      [class.vide]="zone.type === 'texte' && !zone.texte.trim()"
+      [style.left.%]="place.x"
+      [style.top.%]="place.y"
+      [style.width.%]="place.l"
+      [style.height.%]="place.h"
+      [style.rotate]="place.rotation + 'deg'"
+      (keydown.enter)="choisir.emit(zone.id)"
+      (keydown.space)="$event.preventDefault(); choisir.emit(zone.id)"
+    ></div>
+    }
+  </div>
+  @for (x of reperes().x; track x) {
+  <i class="repere vertical" [style.left.%]="x"></i>
+  } @for (y of reperes().y; track y) {
+  <i class="repere horizontal" [style.top.%]="y"></i>
+  } @if (trace(); as place) {
+  <div
+    class="trace"
+    [style.left.%]="place.x"
+    [style.top.%]="place.y"
+    [style.width.%]="place.l"
+    [style.height.%]="place.h"
+  ></div>
+  } @if (choisie(); as zone) { @let place = zone.places[format()];
+  <div
+    class="selection"
+    [style.left.%]="place.x"
+    [style.top.%]="place.y"
+    [style.width.%]="place.l"
+    [style.height.%]="place.h"
+    [style.rotate]="place.rotation + 'deg'"
+  >
+    @if (active() && !dessiner()) { @for (p of poignees(); track p) {
+    <i
+      class="poignee"
+      [class.cote]="p.x === 0 || p.y === 0"
+      [attr.data-poignee]="p.x + ',' + p.y"
+      [style.left.%]="(p.x + 1) * 50"
+      [style.top.%]="(p.y + 1) * 50"
+      [style.cursor]="p.x === 0 ? 'ns-resize' : p.y === 0 ? 'ew-resize' : p.x === p.y ? 'nwse-resize' : 'nesw-resize'"
+    ></i>
+    }
+    <i class="poignee rotation" data-poignee="rotation" title="Tourner"></i>
+    }
+  </div>
+  }
+</div>
+@if (illisible()) {
+<p class="alerte">Un texte est trop petit pour être lu de loin. Agrandissez sa zone.</p>
+}

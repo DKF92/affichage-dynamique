@@ -4,11 +4,12 @@ import { Observable, type Subscriber } from 'rxjs';
 export interface Poste {
   role: 'ecran' | 'gestion';
   entrepriseId: string;
+  affichageId?: string; // seulement pour « ecran »
   utilisateurId?: string; // seulement pour « gestion »
   session?: string;
 }
 
-const INTERVALLE_SIGNAL = 15_000;
+const INTERVALLE_SIGNAL = 5_000;
 
 // Garde la liste des postes connectés et leur envoie les nouveautés de leur entreprise.
 @Injectable()
@@ -19,11 +20,11 @@ export class DirectService implements OnApplicationShutdown {
     for (const liaison of [...this.postes.keys()]) liaison.next({ type: 'signal', data: {} });
   }, INTERVALLE_SIGNAL);
 
-  // `contenu` est lu au moment de l'abonnement, pour ne manquer aucun changement entre les deux.
-  ouvrir(poste: Poste, contenu: () => object): Observable<MessageEvent> {
+  // `premier` est lu au moment de l'abonnement, pour ne manquer aucun changement entre les deux.
+  ouvrir(poste: Poste, premier: () => MessageEvent): Observable<MessageEvent> {
     return new Observable((liaison) => {
       this.postes.set(liaison, poste);
-      liaison.next({ type: 'contenu', data: contenu() });
+      liaison.next(premier());
       this.annoncerPostes(poste.entrepriseId);
       return () => {
         this.postes.delete(liaison);
@@ -32,9 +33,9 @@ export class DirectService implements OnApplicationShutdown {
     });
   }
 
-  diffuser(entrepriseId: string, type: string, data: object) {
+  diffuser(critere: (poste: Poste) => boolean, type: string, data: object) {
     for (const [liaison, poste] of [...this.postes]) {
-      if (poste.entrepriseId === entrepriseId) liaison.next({ type, data });
+      if (critere(poste)) liaison.next({ type, data });
     }
   }
 
@@ -42,15 +43,23 @@ export class DirectService implements OnApplicationShutdown {
     for (const [liaison, poste] of [...this.postes]) if (critere(poste)) liaison.complete();
   }
 
-  compter(entrepriseId: string) {
-    const ecrans = [...this.postes.values()].filter(
-      (poste) => poste.role === 'ecran' && poste.entrepriseId === entrepriseId,
-    ).length;
-    return { ecrans };
+  // Nombre d'écrans connectés, par affichage.
+  compter(entrepriseId: string): Record<string, number> {
+    const nombres: Record<string, number> = {};
+    for (const { entrepriseId: entreprise, affichageId } of this.postes.values()) {
+      if (affichageId && entreprise === entrepriseId) {
+        nombres[affichageId] = (nombres[affichageId] ?? 0) + 1;
+      }
+    }
+    return nombres;
   }
 
   private annoncerPostes(entrepriseId: string) {
-    this.diffuser(entrepriseId, 'postes', this.compter(entrepriseId));
+    this.diffuser(
+      (poste) => poste.role === 'gestion' && poste.entrepriseId === entrepriseId,
+      'postes',
+      this.compter(entrepriseId),
+    );
   }
 
   onApplicationShutdown() {

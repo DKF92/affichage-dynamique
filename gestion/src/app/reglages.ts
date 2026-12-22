@@ -3,17 +3,40 @@ import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { Envoi } from './envoi';
+import { Icone } from './icone';
 import { SessionService } from './session.service';
 
 const champ = (valeur = '') => new FormControl(valeur, { nonNullable: true });
 
 @Component({
   selector: 'app-reglages',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Icone],
   templateUrl: './reglages.html',
   styles: `
-    form {
-      max-width: 420px;
+    /* Le sujet à gauche, le formulaire à droite */
+    .carte {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 440px);
+      gap: 20px 48px;
+      padding: 28px;
+    }
+    .sujet {
+      display: flex;
+      gap: 14px;
+    }
+    .sujet p {
+      margin: 0;
+      color: var(--encre-douce);
+      font-size: 14px;
+    }
+    form > :last-child {
+      margin-bottom: 0;
+    }
+    @media (max-width: 960px) {
+      .carte {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 20px 18px;
+      }
     }
   `,
 })

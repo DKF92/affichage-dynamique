@@ -8,14 +8,37 @@ import { guiderAccueil } from '../src/accueil.js';
 import { AppModule } from '../src/app.module.js';
 import { configurer } from '../src/configurer.js';
 
-const SAISIE = {
-  titre: '-20 %',
-  message: 'Samedi',
-  couleur: '#112233',
-  image: null,
-  positions: {},
-};
-const JPEG = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xd9]).toString('base64');
+const place = { x: 5, y: 10, l: 90, h: 30, rotation: 0 };
+const commun = { places: { portrait: place, paysage: place }, opacite: 100, arrondi: 0 };
+const texte = (texte: string, reste = {}) => ({
+  ...commun,
+  id: 't1',
+  type: 'texte',
+  texte,
+  couleur: '#ffffff',
+  fond: null,
+  police: 'inter',
+  gras: true,
+  italique: false,
+  alignement: 'centre',
+  vertical: 'milieu',
+  tailles: null,
+  ...reste,
+});
+const image = (adresse: string) => ({
+  ...commun,
+  id: 'i1',
+  type: 'image',
+  image: adresse,
+  ajustement: 'entiere',
+});
+const forme = { ...commun, id: 'f1', type: 'forme', forme: 'ellipse', couleur: '#ffcc00' };
+const affiche = (...zones: unknown[]) => ({ couleur: '#112233', zones });
+const SAISIE = affiche(texte('-20 %'));
+
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+const AUTRE = '00000000-0000-4000-8000-000000000000'; // une autre entreprise
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
 
 let app: NestExpressApplication;
 let base: string;
@@ -33,12 +56,20 @@ async function lancer() {
 
 let cookie: string;
 let cle: string;
+let affichage: string;
 
 const valider = (corps: unknown, type = 'application/json') =>
-  fetch(`${base}/api/contenu`, {
+  fetch(`${base}/api/affichages/${affichage}/contenu`, {
     method: 'POST',
     headers: { 'Content-Type': type, Cookie: cookie },
     body: JSON.stringify(corps),
+  });
+
+const televerser = (octets: Buffer, type: string) =>
+  fetch(`${base}/api/images`, {
+    method: 'POST',
+    headers: { 'Content-Type': type, Cookie: cookie },
+    body: new Uint8Array(octets),
   });
 
 async function* ecouter(role: string) {
@@ -58,10 +89,13 @@ async function* ecouter(role: string) {
     }
   }
 }
+// Un écran reçoit son contenu ; la gestion, la liste des affichages au départ,
+// puis { affichage, contenu } à chaque changement.
 async function prochainContenu(flux: ReturnType<typeof ecouter>) {
   for (;;) {
     const { value } = await flux.next();
-    if (value!.type === 'contenu') return value!.data;
+    if (value!.type === 'contenu') return value!.data.contenu ?? value!.data;
+    if (value!.type === 'affichages') return value!.data[0].contenu;
   }
 }
 
@@ -79,18 +113,22 @@ beforeAll(async () => {
     }),
   });
   cookie = reponse.headers.get('set-cookie')!.split(';')[0];
-  cle = (await (await fetch(`${base}/api/ecrans`, { headers: { Cookie: cookie } })).json()).cle;
+  affichage = (await ecouter('gestion').next()).value!.data[0].id;
+  const lien = `${base}/api/affichages/${affichage}/lien`;
+  cle = (await (await fetch(lien, { headers: { Cookie: cookie } })).json()).cle;
 }, 60_000);
 afterAll(() => app.close());
 
 it('envoie le contenu validé à tous les écrans et aux autres utilisateurs', async () => {
   const flux = [ecouter('ecran'), ecouter('ecran'), ecouter('gestion')];
   for (const f of flux) await prochainContenu(f);
-  const titre = `Promo ${Date.now()}`;
-  const positions = { portrait: { x: 10, y: 20 }, paysage: null };
-  const reponse = await (await valider({ ...SAISIE, titre: `  ${titre} `, positions })).json();
+  const envoyee = affiche(
+    forme,
+    texte(`Promo ${Date.now()}`, { tailles: { portrait: 80, paysage: 120 } }),
+  );
+  const reponse = await (await valider(envoyee)).json();
   expect(reponse.ecrans).toBe(2);
-  for (const f of flux) expect(await prochainContenu(f)).toMatchObject({ titre, positions });
+  for (const f of flux) expect(await prochainContenu(f)).toMatchObject(envoyee);
 });
 
 it("ne compte plus un écran qui s'est déconnecté", async () => {
@@ -100,24 +138,48 @@ it("ne compte plus un écran qui s'est déconnecté", async () => {
   await vi.waitFor(async () => expect((await (await valider(SAISIE)).json()).ecrans).toBe(2));
 });
 
-it("enregistre l'image et permet de la réutiliser", async () => {
-  const { contenu } = await (await valider({ ...SAISIE, image: JPEG })).json();
-  expect(contenu.image).toMatch(/^\/images\/[a-f0-9-]{36}\/[a-f0-9]{64}\.jpg$/);
-  expect((await fetch(base + contenu.image)).status).toBe(200);
-  expect((await valider({ ...SAISIE, image: contenu.image })).status).toBe(200);
+it.each([
+  [JPEG, 'image/jpeg', 'jpg'],
+  [PNG, 'image/png', 'png'],
+])("enregistre l'image puis l'affiche : %#", async (octets, type, extension) => {
+  const { image: adresse } = await (await televerser(octets, type)).json();
+  expect(adresse).toMatch(new RegExp(`^/images/[a-f0-9-]{36}/[a-f0-9]{64}\\.${extension}$`));
+  expect((await fetch(base + adresse)).headers.get('content-type')).toBe(type);
+  const reponse = await (await valider(affiche(image(adresse)))).json();
+  expect(reponse.contenu.zones[0].image).toBe(adresse);
 });
 
 it.each([
-  [{ ...SAISIE, titre: ' ', message: '' }, 'Écrivez un texte ou choisissez une image.'],
-  [{ ...SAISIE, titre: 'a'.repeat(81) }, 'Titre : 80 caractères au maximum.'],
-  [{ ...SAISIE, titre: 12 }, /^Titre/],
-  [{ ...SAISIE, couleur: 'red' }, 'Couleur incorrecte.'],
+  [Buffer.from('<svg onload="alert(1)">'), 'image/png'],
+  [Buffer.from('{}'), 'application/json'],
+  [JPEG, 'text/html'],
+])("refuse un fichier qui n'est pas une image : %#", async (octets, type) => {
+  expect((await televerser(octets, type)).status).toBe(400);
+});
+
+const tropLoin = { portrait: place, paysage: { ...place, x: 500 } };
+it.each([
+  [affiche(), 'Ajoutez au moins un texte, une image ou une zone.'],
+  [affiche(texte('a'.repeat(1001))), 'Texte : 1000 caractères au maximum.'],
+  [affiche(texte('a', { texte: 12 })), /^Texte/],
+  [affiche(texte('a', { couleur: 'red' })), 'Couleur incorrecte.'],
+  [affiche(texte('a', { fond: 'url(x)' })), 'Couleur incorrecte.'],
+  [affiche(texte('a', { police: 'autre' })), 'Réglage de zone incorrect.'],
+  [affiche(texte('a', { tailles: { portrait: 80 } })), 'Taille du texte incorrecte.'],
+  [affiche(texte('a', { places: tropLoin })), "Place d'une zone incorrecte."],
+  [affiche(texte('a', { places: { portrait: place } })), "Place d'une zone incorrecte."],
+  [affiche(texte('a', { places: 'haut' })), "Place d'une zone incorrecte."],
+  [affiche(texte('a'), texte('b')), 'Zones incorrectes.'],
+  [affiche({ ...forme, type: 'script' }), 'Type de zone inconnu.'],
+  [affiche(image('https://exemple.fr/a.jpg')), 'Image incorrecte.'],
+  [affiche(image('/images/../base/PG_VERSION')), 'Image incorrecte.'],
+  [affiche(image(`/images/${'a'.repeat(64)}.jpg`)), /n'existe plus/],
+  [affiche(image(`/images/${AUTRE}/${'a'.repeat(64)}.jpg`)), 'Image incorrecte.'],
+  [affiche(null), /./],
   [{ ...SAISIE, couleur: '#123' }, 'Couleur incorrecte.'],
-  [{ ...SAISIE, image: 'https://exemple.fr/a.jpg' }, 'Image incorrecte.'],
-  [{ ...SAISIE, positions: { portrait: { x: 200, y: 0 } } }, 'Position du texte incorrecte.'],
-  [{ ...SAISIE, positions: { portrait: 'haut' } }, 'Position du texte incorrecte.'],
+  [{ couleur: '#112233', zones: 'x' }, /./],
   [null, /./],
-])('refuse une saisie incorrecte : %j', async (corps, message) => {
+])('refuse une saisie incorrecte : %#', async (corps, message) => {
   const reponse = await valider(corps);
   expect(reponse.status).toBe(400);
   expect((await reponse.json()).message).toEqual(expect.stringMatching(message));
@@ -131,17 +193,17 @@ it.each(['/package.json', '/donnees/base/PG_VERSION', '/images/..%2fbase%2fPG_VE
   'ne donne pas accès aux fichiers du serveur : %s',
   async (chemin) => {
     const reponse = await fetch(base + chemin);
-    // Une adresse inconnue peut donner la page de gestion, jamais le fichier demandé.
-    if (reponse.ok) expect(await reponse.text()).toContain('<app-root>');
-    else expect(reponse.status).toBeGreaterThanOrEqual(400);
+    // Une adresse inconnue peut ouvrir la page de gestion, jamais le fichier lui-même.
+    const page = reponse.headers.get('content-type')?.startsWith('text/html');
+    expect(reponse.status >= 400 || page).toBe(true);
   },
 );
 
 it('conserve le contenu après un redémarrage', async () => {
-  await valider({ ...SAISIE, titre: 'Conservé' });
+  await valider(affiche(texte('Conservé')));
   await app.close();
   await lancer();
-  expect((await prochainContenu(ecouter('ecran'))).titre).toBe('Conservé');
+  expect((await prochainContenu(ecouter('ecran'))).zones[0].texte).toBe('Conservé');
 }, 60_000);
 
 it.each([

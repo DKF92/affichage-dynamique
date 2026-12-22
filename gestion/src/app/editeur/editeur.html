@@ -1,0 +1,169 @@
+<header class="barre" role="toolbar" aria-label="Outils">
+  <a
+    class="bouton discret icone retour"
+    routerLink="/affichages"
+    aria-label="Retour aux affichages"
+    title="Retour aux affichages"
+  >
+    <app-icone nom="retour" />
+  </a>
+  <h1>{{ affichage()?.nom }}</h1>
+  <div class="historique">
+    <button
+      type="button"
+      class="bouton discret icone"
+      aria-label="Annuler"
+      title="Annuler (Ctrl + Z)"
+      [disabled]="!brouillon.peutAnnuler()"
+      (click)="brouillon.annuler()"
+    >
+      <app-icone nom="annuler" />
+    </button>
+    <button
+      type="button"
+      class="bouton discret icone"
+      aria-label="Rétablir"
+      title="Rétablir (Ctrl + Y)"
+      [disabled]="!brouillon.peutRetablir()"
+      (click)="brouillon.retablir()"
+    >
+      <app-icone nom="retablir" />
+    </button>
+  </div>
+  <p id="retour" role="status">{{ retour() }}</p>
+  @if (!retour() && modifie()) {
+  <p class="etiquette attention">Pas encore validé</p>
+  }
+  <button
+    type="button"
+    id="valider"
+    class="bouton principal"
+    [disabled]="envoi() || occupe()"
+    (click)="valider()"
+  >
+    Valider
+  </button>
+</header>
+
+@if (introuvable()) {
+<div id="autre-version" role="alert">
+  <p>Cet affichage n'existe plus : une autre personne l'a supprimé.</p>
+</div>
+} @else if (autreVersion()) {
+<div id="autre-version" role="alert">
+  <p>Un autre poste vient de valider une affiche. La vôtre est conservée.</p>
+  <button type="button" class="bouton" (click)="reprendre()">Voir l'affiche des écrans</button>
+</div>
+}
+
+<div class="atelier">
+  <section
+    class="plateau"
+    aria-label="Affiche"
+    (dragover)="$event.preventDefault()"
+    (drop)="deposer($event)"
+  >
+    <div class="scenes">
+      @for (format of formats; track format) {
+      <app-scene
+        [format]="format"
+        [saisie]="saisie()"
+        [selection]="selection()"
+        [active]="formatActif() === format"
+        [dessiner]="dessiner()"
+        (choisir)="choisir(format, $event)"
+        (placer)="placer(format, $event.id, $event.place, $event.groupe)"
+        (dessinee)="zoneDessinee(format, $event)"
+        (editer)="ecrire()"
+        (tailles)="mesurer(format, $event)"
+      />
+      }
+    </div>
+  </section>
+
+  <div class="ajouts">
+    @if (dessiner()) {
+    <p class="consigne">Tracez un rectangle sur l'affiche, en paysage ou en portrait.</p>
+    }
+    <div class="outils" role="toolbar" aria-label="Ajouter">
+      <button type="button" id="ajouter-texte" (click)="ajouterTexte()">
+        <app-icone nom="texte" />Texte
+      </button>
+      <button type="button" id="ajouter-image" [disabled]="occupe()" (click)="choisirImages()">
+        <app-icone nom="image" />Image
+      </button>
+      <button
+        type="button"
+        id="dessiner"
+        [attr.aria-pressed]="dessiner()"
+        (click)="dessiner.set(!dessiner())"
+      >
+        <app-icone nom="zone" />Dessiner une zone
+      </button>
+    </div>
+    <input
+      #fichiers
+      type="file"
+      accept="image/*"
+      aria-label="Fichiers images"
+      hidden
+      (change)="imagesChoisies()"
+    />
+  </div>
+
+  <section class="panneau reglages" aria-label="Réglages">
+    @if (choisie(); as zone) {
+    <h2>{{ nommer(zone) }}</h2>
+    <app-reglages
+      [zone]="zone"
+      [format]="formatActif()"
+      [tailles]="tailles()"
+      (modifier)="modifierZone(zone.id, $event.changement, $event.groupe)"
+      (action)="agir($event)"
+    />
+    } @else {
+    <div class="conseil">
+      <h2>Rien n'est sélectionné</h2>
+      <p>
+        Cliquez sur un élément de l'affiche pour changer son texte, ses couleurs ou sa place.
+        Glissez-le pour le déplacer, tirez ses poignées pour l'agrandir.
+      </p>
+      <p>Le paysage et le portrait ont chacun leur disposition.</p>
+    </div>
+    }
+  </section>
+
+  <section class="panneau elements" aria-labelledby="titre-elements">
+    <h2 id="titre-elements">Éléments</h2>
+    <ol>
+      @for (zone of pile(); track zone.id) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-pressed]="zone.id === selection()"
+          (click)="selection.set(zone.id)"
+        >
+          @if (zone.type === 'forme') {
+          <i class="couleur" [style.background]="zone.couleur"></i>
+          } @else {
+          <app-icone [nom]="zone.type" />
+          }
+          <span>{{ nommer(zone) }}</span>
+        </button>
+      </li>
+      } @empty {
+      <li class="vide">Ajoutez un texte, une image ou dessinez une zone.</li>
+      }
+    </ol>
+    <label class="fond">
+      <input
+        #couleur
+        id="couleur"
+        type="color"
+        [value]="saisie().couleur"
+        (input)="changerFond(couleur.value)"
+      />
+      Couleur du fond
+    </label>
+  </section>
+</div>

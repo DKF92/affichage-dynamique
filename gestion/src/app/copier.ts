@@ -1,12 +1,14 @@
 import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
+import { Icone } from './icone';
 
 // Une adresse à transmettre, avec un bouton pour la copier.
 @Component({
   selector: 'app-copier',
+  imports: [Icone],
   template: `
     <input #champ readonly [value]="texte()" [attr.aria-label]="nom()" (focus)="champ.select()" />
     <button type="button" class="bouton" (click)="copier()">
-      {{ copie() ? 'Copié' : 'Copier' }}
+      <app-icone [nom]="copie() ? 'coche' : 'copier'" />{{ copie() ? 'Copié' : 'Copier' }}
     </button>
   `,
   styles: `
@@ -17,7 +19,12 @@ import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
     input {
       flex: 1;
       min-width: 0;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 500;
+      text-overflow: ellipsis;
+    }
+    .bouton {
+      min-width: 116px;
     }
   `,
 })

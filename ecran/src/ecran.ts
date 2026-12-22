@@ -1,4 +1,4 @@
-import { dessinerAffiche } from '../../commun/affiche';
+import { dessinerAffiche, effacerAffiche } from '../../commun/affiche';
 import type { Contenu } from '../../commun/contenu';
 import { ouvrirDirect } from '../../commun/direct';
 
@@ -26,7 +26,7 @@ let affiche: Contenu | null = null; // contenu visible en ce moment
 let attendu: Contenu | null = null; // dernier contenu reçu
 let rotation = lireMemoire<number>('rotation') || 0;
 
-function dessiner() {
+function dessiner(refaire = false) {
   if (!affiche) return;
   const couche = rotation % 180 !== 0;
   const largeur = couche ? window.innerHeight : window.innerWidth;
@@ -34,41 +34,63 @@ function dessiner() {
   cadre.style.width = largeur + 'px';
   cadre.style.height = hauteur + 'px';
   cadre.style.transform = 'translate(-50%, -50%) rotate(' + rotation + 'deg)';
-  dessinerAffiche(cadre, affiche, largeur, hauteur);
+  dessinerAffiche(cadre, affiche, largeur, hauteur, refaire);
 }
 
-// L'ancien contenu reste visible tant que la nouvelle image n'est pas téléchargée.
+function charger(adresse: string) {
+  return new Promise<void>((pret, echec) => {
+    const image = new Image();
+    image.onload = () => pret();
+    image.onerror = echec;
+    image.src = adresse;
+  });
+}
+
+// L'ancien contenu reste visible tant que les nouvelles images ne sont pas toutes téléchargées.
 function recevoir(contenu: Contenu) {
   attendu = contenu;
-  const montrer = () => {
-    if (attendu !== contenu) return;
-    affiche = contenu;
-    garder('contenu', contenu);
-    dessiner();
-  };
-  if (!contenu.image) return montrer();
-  const image = new Image();
-  image.onload = montrer;
-  image.onerror = () =>
-    setTimeout(() => {
-      if (attendu === contenu) recevoir(contenu);
-    }, 5000);
-  image.src = contenu.image;
+  const images = contenu.zones.map((zone) => (zone.type === 'image' ? zone.image : ''));
+  Promise.all(images.filter(Boolean).map(charger)).then(
+    () => {
+      if (attendu !== contenu) return;
+      affiche = contenu;
+      garder(MEMOIRE, contenu);
+      dessiner();
+    },
+    () =>
+      setTimeout(() => {
+        if (attendu === contenu) recevoir(contenu);
+      }, 5000),
+  );
 }
 
 // La clé relie l'écran à son entreprise. Elle arrive dans l'adresse, puis reste en mémoire.
 const ancienneCle = lireMemoire<string>('cle');
 const cle = (/[?&]cle=([^&]+)/.exec(location.search) || [])[1] || ancienneCle;
-if (cle !== ancienneCle) {
-  garder('cle', cle);
-  garder('contenu', null); // ne pas montrer l'affiche d'une autre entreprise
+if (cle !== ancienneCle) garder('cle', cle);
+// Une mémoire par clé : deux affichages ouverts dans le même navigateur ne se mélangent pas.
+const MEMOIRE = 'contenu:' + (cle || '');
+
+// L'application a été mise à jour pendant que cet écran restait ouvert : son ancien programme ne
+// saurait pas forcément dessiner les nouvelles affiches. Un seul essai par version, pour ne pas
+// recharger sans fin ; et seulement si la page répond, pour ne jamais laisser une page d'erreur.
+function verifierProgramme({ numero }: { numero: string }) {
+  if (!numero || numero === document.documentElement.dataset.programme) return;
+  fetch('/ecran/', { cache: 'no-store' })
+    .then((reponse) => {
+      if (!reponse.ok || sessionStorage.getItem('programme') === numero) return;
+      sessionStorage.setItem('programme', numero); // propre à cet onglet
+      location.reload();
+    })
+    .catch(() => {}); // serveur reparti ou mémoire indisponible : l'affiche reste telle quelle
 }
 
-const memoire = lireMemoire<Contenu>('contenu');
-if (memoire) recevoir(memoire);
+const memoire = lireMemoire<Contenu>(MEMOIRE);
+if (memoire?.zones) recevoir(memoire); // une mémoire d'avant les zones est ignorée
 ouvrirDirect(
   'ecran',
   {
+    programme: verifierProgramme,
     contenu: (contenu) => {
       nonRelie.hidden = true;
       recevoir(contenu);
@@ -78,14 +100,16 @@ ouvrirDirect(
     },
     nonRelie: () => {
       attendu = affiche = null;
-      garder('contenu', null);
-      cadre.textContent = '';
+      garder(MEMOIRE, null);
+      effacerAffiche(cadre);
       nonRelie.hidden = false;
     },
   },
   cle,
 );
-window.addEventListener('resize', dessiner);
+window.addEventListener('resize', () => dessiner());
+// La taille des textes dépend de la police : on la recalcule quand une police vient d'arriver.
+document.fonts?.addEventListener('loadingdone', () => dessiner(true));
 
 let minuterie: number | undefined;
 function montrerReglages() {

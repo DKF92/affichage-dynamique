@@ -7,7 +7,6 @@ import { AppModule } from './app.module.js';
 import { CHEMINS } from './chemins.js';
 import { configurer } from './configurer.js';
 import { portLibre } from './reseau/port-libre.js';
-import { adressesReseau } from './reseau/adresses.js';
 
 function ouvrirNavigateur(adresse: string) {
   if (process.env.OUVRIR && process.platform === 'win32') {
@@ -42,9 +41,7 @@ async function demarrer() {
 
   console.log('\nLe serveur est démarré. Laissez cette fenêtre ouverte.\n');
   console.log(`  Page de gestion      : ${adresseAngular ?? adresse}`);
-  console.log(`  Écran (ce PC)        : ${adresse}/ecran`);
-  for (const ip of adressesReseau())
-    console.log(`  Écran (même Wi-Fi)   : http://${ip}:${port}/ecran`);
+  console.log('  Écrans               : page « Affichages », bouton « Lien et QR code »');
   console.log('\nPour arrêter : Ctrl + C\n');
   ouvrirNavigateur(adresse);
 }

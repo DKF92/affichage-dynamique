@@ -1,8 +1,11 @@
+import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
-import type { Saisie } from './saisie/saisie';
+import { Confirmation } from './confirmation';
+import type { Editeur } from './editeur/editeur';
 import { connecte, deconnecte } from './session.service';
 
 // Chaque page est téléchargée seulement quand on l'ouvre. `droit` : voir SessionService.
+// `pleinePage` : la page occupe toute la fenêtre et le menu se réduit (voir Cadre).
 export const routes: Routes = [
   {
     path: 'connexion',
@@ -33,23 +36,33 @@ export const routes: Routes = [
         loadComponent: () => import('./accueil').then((m) => m.Accueil),
       },
       {
-        path: 'affichage',
-        title: 'Affichage · Affichage dynamique',
+        path: 'affichages',
+        pathMatch: 'full',
+        title: 'Affichages · Affichage dynamique',
         canActivate: [connecte],
         data: { droit: 'publier' },
-        canDeactivate: [
-          (page: Saisie) =>
-            !page.modifie() || confirm('Quitter la page ? La saisie non validée sera perdue.'),
-        ],
-        loadComponent: () => import('./saisie/saisie').then((m) => m.Saisie),
+        loadComponent: () => import('./affichages/affichages').then((m) => m.Affichages),
       },
       {
-        path: 'ecrans',
-        title: 'Écrans · Affichage dynamique',
+        path: 'affichages/:id',
+        title: 'Modifier un affichage · Affichage dynamique',
         canActivate: [connecte],
-        data: { droit: 'ecrans' },
-        loadComponent: () => import('./ecrans').then((m) => m.Ecrans),
+        data: { droit: 'publier', pleinePage: true },
+        canDeactivate: [
+          (page: Editeur) =>
+            !page.modifie() ||
+            inject(Confirmation).demander({
+              titre: 'Quitter sans valider ?',
+              texte: "Vos changements ne sont pas partis aux écrans. L'affiche sera perdue.",
+              action: 'Quitter',
+              danger: true,
+            }),
+        ],
+        loadComponent: () => import('./editeur/editeur').then((m) => m.Editeur),
       },
+      // Anciennes adresses, peut-être gardées en favori
+      { path: 'affichage', redirectTo: 'affichages' },
+      { path: 'ecrans', redirectTo: 'affichages' },
       {
         path: 'equipe',
         title: 'Équipe · Affichage dynamique',

@@ -1,0 +1,359 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.barre {
+  z-index: 15;
+  display: flex;
+  flex: none;
+  gap: 14px;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--trait);
+}
+/* Se rapproche du bord : l'icône s'aligne sur la marge */
+.barre .retour {
+  margin: 0 -10px 0 -10px;
+}
+h1 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.historique {
+  display: flex;
+  padding-left: 12px;
+  border-left: 1px solid var(--trait);
+}
+#retour {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: right;
+}
+.etiquette {
+  margin: 0;
+}
+#valider {
+  flex: none;
+  min-width: 112px;
+}
+#autre-version {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  color: var(--attention);
+  background: var(--attention-pale);
+  font-size: 15px;
+  font-weight: 600;
+}
+#autre-version p {
+  margin: 0;
+}
+
+/* Trois colonnes : éléments, affiche, réglages. Chacune défile séparément. */
+.atelier {
+  display: grid;
+  flex: 1;
+  grid-template: 'elements plateau reglages' minmax(0, 1fr) / 224px minmax(0, 1fr) 312px;
+  min-height: 0;
+}
+.plateau {
+  display: flex;
+  grid-area: plateau;
+  min-width: 0;
+  padding: 28px 32px 120px;
+  overflow: auto;
+  background-color: var(--fond);
+  background-image: radial-gradient(#cfd5e4 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+/* Même hauteur pour les deux : 16/9 et 9/16. La largeur est limitée pour tenir dans la fenêtre. */
+.scenes {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  width: 100%;
+  max-width: calc((100dvh - 280px) * 2.34 + 28px);
+  min-width: 480px;
+  margin: auto;
+}
+.scenes > .paysage {
+  flex: 256 1 0;
+}
+.scenes > .portrait {
+  flex: 81 1 0;
+}
+
+/* La barre d'ajout flotte sous l'affiche */
+.ajouts {
+  z-index: 10;
+  display: grid;
+  grid-area: plateau;
+  gap: 10px;
+  align-self: end;
+  justify-self: center;
+  justify-items: center;
+  margin-bottom: 24px;
+}
+.consigne {
+  margin: 0;
+  padding: 7px 14px;
+  color: #fff;
+  background: var(--marque);
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.outils {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  background: var(--nuit);
+  border-radius: 18px;
+  box-shadow: var(--ombre-haute);
+}
+.outils button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 18px;
+  color: #fff;
+  background: none;
+  border: 0;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.outils button:hover {
+  background: rgb(255 255 255 / 13%);
+}
+.outils button[aria-pressed='true'] {
+  background: var(--marque);
+}
+.outils button:disabled {
+  opacity: 0.5;
+}
+.outils :focus-visible {
+  outline-color: #fff;
+  outline-offset: -3px;
+}
+
+.panneau {
+  min-width: 0;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--surface);
+}
+.reglages {
+  grid-area: reglages;
+  border-left: 1px solid var(--trait);
+}
+.elements {
+  grid-area: elements;
+  border-right: 1px solid var(--trait);
+}
+.panneau h2 {
+  margin: 0 0 14px;
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.conseil {
+  color: var(--encre-douce);
+  font-size: 14px;
+}
+.conseil h2 {
+  color: var(--encre);
+}
+ol {
+  display: grid;
+  gap: 2px;
+  margin: 0 -8px 14px;
+  padding: 0 0 14px;
+  list-style: none;
+  border-bottom: 1px solid var(--trait);
+}
+li {
+  min-width: 0;
+}
+li.vide {
+  margin: 0 8px;
+  padding: 18px 12px;
+  font-size: 14px;
+}
+li button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 10px;
+  color: var(--encre);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  font-size: 14px;
+  text-align: left;
+}
+li app-icone {
+  color: var(--encre-douce);
+}
+li button:hover {
+  background: var(--creux);
+}
+li button[aria-pressed='true'],
+li button[aria-pressed='true'] app-icone {
+  color: var(--marque);
+}
+li button[aria-pressed='true'] {
+  background: var(--marque-pale);
+  font-weight: 600;
+}
+li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.couleur {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgb(17 22 43 / 18%);
+}
+.fond {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Fenêtre moyenne : les éléments passent sous les réglages */
+@media (max-width: 1240px) {
+  .atelier {
+    grid-template:
+      'plateau reglages' minmax(0, 1fr)
+      'plateau elements' minmax(0, auto) / minmax(0, 1fr) 300px;
+  }
+  .elements {
+    max-height: 32dvh;
+    border-top: 1px solid var(--trait);
+    border-right: 0;
+    border-left: 1px solid var(--trait);
+  }
+}
+/* Tablette et téléphone : une seule colonne, la page défile */
+@media (max-width: 1000px) {
+  :host {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .barre {
+    position: sticky;
+    top: 0;
+  }
+  .atelier {
+    display: block;
+    padding-bottom: 96px;
+  }
+  .plateau {
+    padding: 24px 24px 56px;
+    overflow: clip;
+  }
+  .scenes {
+    max-width: none;
+    min-width: 0;
+  }
+  .ajouts {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100vw - 20px);
+    margin: 0;
+    translate: -50%;
+  }
+  .panneau {
+    max-height: none;
+    border: 0;
+    border-top: 1px solid var(--trait);
+  }
+  .conseil {
+    display: none;
+  }
+  .reglages:has(.conseil) {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .ajouts {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 640px) {
+  .barre {
+    gap: 8px;
+    min-height: 60px;
+    padding: 0 12px;
+  }
+  .historique {
+    padding: 0;
+    border: 0;
+  }
+  .barre .icone {
+    width: 40px;
+  }
+  .barre .etiquette {
+    display: none;
+  }
+  #retour {
+    font-size: 13px;
+  }
+  #valider {
+    min-width: 0;
+  }
+  .plateau {
+    padding: 18px 16px 48px;
+  }
+  .scenes {
+    flex-direction: column;
+    gap: 44px;
+  }
+  .scenes > * {
+    flex: none;
+    width: 100%;
+  }
+  .scenes > .portrait {
+    width: 62%;
+    margin: 0 auto;
+  }
+  .outils button {
+    gap: 7px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}

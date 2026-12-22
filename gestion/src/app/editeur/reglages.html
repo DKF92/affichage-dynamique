@@ -1,0 +1,239 @@
+@let z = zone();
+<div class="actions">
+  <button type="button" (click)="action.emit('avancer')"><app-icone nom="avancer" />Avancer</button>
+  <button type="button" (click)="action.emit('reculer')"><app-icone nom="reculer" />Reculer</button>
+  <button type="button" (click)="action.emit('dupliquer')">
+    <app-icone nom="copier" />Dupliquer
+  </button>
+  <button type="button" class="danger" (click)="action.emit('supprimer')">
+    <app-icone nom="corbeille" />Supprimer
+  </button>
+</div>
+
+@if (z.type === 'forme') {
+<fieldset>
+  <legend>Mettre dans cette zone</legend>
+  <div class="paire">
+    <button type="button" (click)="action.emit('en-texte')">
+      <app-icone nom="texte" />Un texte
+    </button>
+    <button type="button" (click)="action.emit('en-image')">
+      <app-icone nom="image" />Une image
+    </button>
+  </div>
+</fieldset>
+<fieldset>
+  <legend>Forme</legend>
+  <div class="segments">
+    <button
+      type="button"
+      [attr.aria-pressed]="z.forme === 'rectangle'"
+      (click)="changer({ forme: 'rectangle' })"
+    >
+      Rectangle
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="z.forme === 'ellipse'"
+      (click)="changer({ forme: 'ellipse' })"
+    >
+      Ovale
+    </button>
+  </div>
+</fieldset>
+<label class="ligne">
+  Couleur
+  <input
+    #couleur
+    type="color"
+    [value]="z.couleur"
+    (input)="changer({ couleur: couleur.value }, 'couleur')"
+  />
+</label>
+} @else if (z.type === 'texte') {
+<label>
+  Texte
+  <textarea
+    #texte
+    rows="3"
+    maxlength="1000"
+    [value]="z.texte"
+    (input)="changer({ texte: texte.value }, 'texte')"
+  ></textarea>
+</label>
+<fieldset>
+  <legend>Style d'écriture</legend>
+  <div class="polices">
+    @for (choix of polices; track choix[0]) {
+    <button
+      type="button"
+      [attr.data-police]="choix[0]"
+      [attr.aria-pressed]="choix[0] === z.police"
+      (click)="changer({ police: choix[0] })"
+    >
+      {{ choix[1] }}
+    </button>
+    }
+  </div>
+</fieldset>
+<div class="paire">
+  <div class="segments">
+    <button
+      type="button"
+      aria-label="Gras"
+      title="Gras"
+      [attr.aria-pressed]="z.gras"
+      (click)="changer({ gras: !z.gras })"
+    >
+      <b>G</b>
+    </button>
+    <button
+      type="button"
+      aria-label="Italique"
+      title="Italique"
+      [attr.aria-pressed]="z.italique"
+      (click)="changer({ italique: !z.italique })"
+    >
+      <em>I</em>
+    </button>
+  </div>
+  <div class="segments">
+    @for (cote of ['gauche', 'centre', 'droite']; track cote) {
+    <button
+      type="button"
+      [attr.aria-label]="'Aligner : ' + cote"
+      [title]="'Aligner : ' + cote"
+      [attr.aria-pressed]="z.alignement === cote"
+      (click)="changer({ alignement: $any(cote) })"
+    >
+      <span class="lignes" [class]="cote"><i></i><i></i><i></i></span>
+    </button>
+    }
+  </div>
+</div>
+<fieldset>
+  <legend>Place dans la zone</legend>
+  <div class="segments">
+    @for (choix of hauteurs; track choix[0]) {
+    <button
+      type="button"
+      [attr.aria-pressed]="z.vertical === choix[0]"
+      (click)="changer({ vertical: choix[0] })"
+    >
+      {{ choix[1] }}
+    </button>
+    }
+  </div>
+</fieldset>
+<label class="ligne">
+  Le texte remplit sa zone
+  <input
+    #auto
+    type="checkbox"
+    class="bascule"
+    [checked]="!z.tailles"
+    (change)="basculerTaille(z, auto.checked)"
+  />
+</label>
+@if (z.tailles; as tailles) {
+<label class="ligne">
+  Taille en {{ format() }}
+  <input
+    #taille
+    type="number"
+    min="10"
+    max="900"
+    step="5"
+    [value]="tailles[format()]"
+    (input)="changerTaille(z, taille.valueAsNumber)"
+  />
+</label>
+@if (tailleReelle() && tailleReelle() < tailles[format()]) {
+<p class="note">La zone est trop petite pour cette taille : le texte est réduit pour y tenir.</p>
+} }
+<label class="ligne">
+  Couleur du texte
+  <input
+    #encre
+    type="color"
+    [value]="z.couleur"
+    (input)="changer({ couleur: encre.value }, 'couleur')"
+  />
+</label>
+<label class="ligne">
+  Fond derrière le texte
+  <input
+    #avecFond
+    type="checkbox"
+    class="bascule"
+    [checked]="z.fond !== null"
+    (change)="basculerFond(z, avecFond.checked)"
+  />
+</label>
+@if (z.fond) {
+<label class="ligne">
+  Couleur du fond
+  <input #fond type="color" [value]="z.fond" (input)="changer({ fond: fond.value }, 'fond')" />
+</label>
+} } @else {
+<button type="button" (click)="action.emit('en-image')">
+  <app-icone nom="image" />Remplacer l'image
+</button>
+<label>
+  Dans sa zone
+  <select #ajustement (change)="changer({ ajustement: $any(ajustement.value) })">
+    <option value="entiere" [selected]="z.ajustement === 'entiere'">Image entière</option>
+    <option value="floue" [selected]="z.ajustement === 'floue'">
+      Image entière, bords floutés
+    </option>
+    <option value="remplir" [selected]="z.ajustement === 'remplir'">
+      Remplir la zone (recadrée)
+    </option>
+  </select>
+</label>
+}
+
+<hr />
+<label>
+  <span class="valeur">Opacité <output>{{ z.opacite }} %</output></span>
+  <input
+    #opacite
+    type="range"
+    min="5"
+    max="100"
+    step="5"
+    [value]="z.opacite"
+    (input)="changer({ opacite: opacite.valueAsNumber }, 'opacite')"
+  />
+</label>
+@if (z.type !== 'forme' || z.forme === 'rectangle') {
+<label>
+  <span class="valeur">Coins arrondis <output>{{ z.arrondi }}</output></span>
+  <input
+    #arrondi
+    type="range"
+    min="0"
+    max="200"
+    step="5"
+    [value]="z.arrondi"
+    (input)="changer({ arrondi: arrondi.valueAsNumber }, 'arrondi')"
+  />
+</label>
+}
+
+<fieldset>
+  <legend>Centrer en {{ format() }}</legend>
+  <div class="paire">
+    <button type="button" (click)="action.emit('centrer-x')">
+      <app-icone nom="centrer-x" />En largeur
+    </button>
+    <button type="button" (click)="action.emit('centrer-y')">
+      <app-icone nom="centrer-y" />En hauteur
+    </button>
+  </div>
+</fieldset>
+@if (z.type !== 'texte') {
+<button type="button" (click)="action.emit('fond')">
+  <app-icone nom="fond" />Mettre en fond d'écran
+</button>
+}

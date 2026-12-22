@@ -1,14 +1,76 @@
-/* Affiche, commune à l'aperçu et à l'écran */
+/* Affiche, commune à l'éditeur et à l'écran */
+
+/* Les polices sont fournies avec l'application : le texte est identique sur tous les appareils. */
+@font-face {
+  font-family: 'Affiche Inter';
+  font-weight: 400;
+  src: url('./polices/inter-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Affiche Inter';
+  font-weight: 700;
+  src: url('./polices/inter-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Affiche Montserrat';
+  font-weight: 400;
+  src: url('./polices/montserrat-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Affiche Montserrat';
+  font-weight: 700;
+  src: url('./polices/montserrat-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Affiche Oswald';
+  font-weight: 400;
+  src: url('./polices/oswald-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Affiche Oswald';
+  font-weight: 700;
+  src: url('./polices/oswald-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Affiche Playfair';
+  font-weight: 400;
+  src: url('./polices/playfair-display-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Affiche Playfair';
+  font-weight: 700;
+  src: url('./polices/playfair-display-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Affiche Pacifico';
+  font-weight: 400;
+  src: url('./polices/pacifico-400.woff2') format('woff2');
+}
+
 .scene {
   position: absolute;
   top: 0;
   left: 0;
   overflow: hidden;
   transform-origin: 0 0;
-  font-family: Arial, Helvetica, sans-serif;
 }
-.image-fond,
-.image-entiere {
+.zone {
+  position: absolute;
+  overflow: hidden;
+}
+.zone-texte {
+  display: flex;
+  overflow: visible; /* certains accents dépassent un peu de leur ligne */
+}
+.zone-texte .texte {
+  width: 100%;
+  /* Une bordure et non un padding : le navigateur signale alors un texte qui y déborde. */
+  border: solid transparent;
+  border-width: 0.1em 0.25em;
+  line-height: 1.2;
+  white-space: pre-wrap;
+}
+.zone-image img {
   position: absolute;
   top: 0;
   left: 0;
@@ -23,21 +85,6 @@
 .image-entiere {
   object-fit: contain;
 }
-.bloc-texte {
-  position: absolute;
-  width: max-content;
-  padding: 0.4em 0.5em;
-  border-radius: 0.2em;
-  text-align: center;
-  line-height: 1.15;
-}
-.bloc-texte .titre {
-  font-weight: 700;
-}
-.bloc-texte .message {
-  font-size: 0.6em;
-  white-space: pre-line;
-}
-.bloc-texte .titre + .message {
-  margin-top: 0.4em;
+.image-remplie {
+  object-fit: cover;
 }

@@ -1,15 +1,17 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { BoiteConfirmation } from './confirmation';
 import { SessionService } from './session.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, BoiteConfirmation],
   template: `
     @if (!session.etat()) {
       <p class="attente" role="status">Liaison avec l'application…</p>
     }
     <router-outlet />
+    <app-confirmation />
   `,
   styles: `
     .attente {
