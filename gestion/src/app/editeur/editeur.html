@@ -1,4 +1,9 @@
-<h1>Affichage</h1>
+<h1>{{ affichage()?.nom }}</h1>
+@if (introuvable()) {
+<p class="erreur" role="alert">
+  Cet affichage n'existe plus. <a routerLink="/affichages">Voir les affichages</a>
+</p>
+}
 <div class="barre" role="toolbar" aria-label="Outils">
   <button type="button" id="ajouter-texte" (click)="ajouterTexte()">
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6V4h12v2M10 4v12M7.5 16h5" /></svg>

@@ -9,8 +9,11 @@ export type Saisie = Omit<Contenu, 'version'>;
 export class ContenuService {
   private readonly http = inject(HttpClient);
 
-  valider({ couleur, zones }: Saisie) {
-    return this.http.post<{ contenu: Contenu; ecrans: number }>('/api/contenu', { couleur, zones });
+  valider(affichage: string, { couleur, zones }: Saisie) {
+    return this.http.post<{ contenu: Contenu; ecrans: number }>(
+      `/api/affichages/${affichage}/contenu`,
+      { couleur, zones },
+    );
   }
 
   // Enregistre l'image sur le serveur et retourne son adresse. Les écrans n'en savent rien encore.

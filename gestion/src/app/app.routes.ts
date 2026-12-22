@@ -36,8 +36,16 @@ export const routes: Routes = [
         loadComponent: () => import('./accueil').then((m) => m.Accueil),
       },
       {
-        path: 'affichage',
-        title: 'Affichage · Affichage dynamique',
+        path: 'affichages',
+        pathMatch: 'full',
+        title: 'Affichages · Affichage dynamique',
+        canActivate: [connecte],
+        data: { droit: 'publier' },
+        loadComponent: () => import('./affichages/affichages').then((m) => m.Affichages),
+      },
+      {
+        path: 'affichages/:id',
+        title: 'Modifier un affichage · Affichage dynamique',
         canActivate: [connecte],
         data: { droit: 'publier', pleinePage: true },
         canDeactivate: [
@@ -52,13 +60,9 @@ export const routes: Routes = [
         ],
         loadComponent: () => import('./editeur/editeur').then((m) => m.Editeur),
       },
-      {
-        path: 'ecrans',
-        title: 'Écrans · Affichage dynamique',
-        canActivate: [connecte],
-        data: { droit: 'ecrans' },
-        loadComponent: () => import('./ecrans').then((m) => m.Ecrans),
-      },
+      // Anciennes adresses, peut-être gardées en favori
+      { path: 'affichage', redirectTo: 'affichages' },
+      { path: 'ecrans', redirectTo: 'affichages' },
       {
         path: 'equipe',
         title: 'Équipe · Affichage dynamique',

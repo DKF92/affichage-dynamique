@@ -24,9 +24,8 @@ export class AffichagesController {
 
   @Post('api/affichages')
   @Droit('publier')
-  async creer(@Moi() moi: Connecte, @Body() saisie: CreerAffichageDto) {
-    const { id } = await this.affichages.creer(moi, saisie);
-    return { id };
+  creer(@Moi() moi: Connecte, @Body() saisie: CreerAffichageDto) {
+    return this.affichages.creer(moi, saisie);
   }
 
   @Patch('api/affichages/:id')

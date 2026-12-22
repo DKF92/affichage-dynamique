@@ -5,10 +5,12 @@ import {
   effect,
   ElementRef,
   inject,
+  input,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   type Format,
@@ -40,7 +42,7 @@ const ZONES_MAX = 50;
 // L'éditeur : composer une affiche avec des zones, puis « Valider » pour l'envoyer aux écrans.
 @Component({
   selector: 'app-editeur',
-  imports: [Scene, Reglages],
+  imports: [Scene, Reglages, RouterLink],
   providers: [Brouillon],
   templateUrl: './editeur.html',
   styleUrl: './editeur.css',
@@ -53,6 +55,14 @@ export class Editeur {
   private readonly contenus = inject(ContenuService);
   private readonly direct = inject(DirectService);
   protected readonly brouillon = inject(Brouillon);
+
+  readonly id = input.required<string>(); // vient de l'adresse : /affichages/:id
+  protected readonly affichage = computed(() =>
+    this.direct.affichages()?.find((a) => a.id === this.id()),
+  );
+  protected readonly introuvable = computed(
+    () => this.direct.affichages() !== null && !this.affichage(),
+  );
 
   protected readonly formats = FORMATS;
   protected readonly nommer = nommer;
@@ -75,8 +85,8 @@ export class Editeur {
   protected readonly envoi = signal(false);
   protected readonly retour = signal('');
   private readonly enRetard = computed(() => {
-    const affiche = this.direct.contenu();
-    return affiche !== null && affiche.version !== this.brouillon.depart()?.version;
+    const affiche = this.affichage()?.contenu;
+    return affiche !== undefined && affiche.version !== this.brouillon.depart()?.version;
   });
   protected readonly autreVersion = computed(
     () => this.enRetard() && this.brouillon.modifie() && !this.envoi(),
@@ -87,6 +97,14 @@ export class Editeur {
   private imagePour: string | null = null; // zone qui attend une image
 
   constructor() {
+    // Une autre adresse peut réutiliser cette page : on repart alors de l'autre affichage.
+    effect(() => {
+      this.id();
+      untracked(() => {
+        this.selection.set(null);
+        this.reprendre();
+      });
+    });
     // Un autre poste a validé : on suit, sauf si une affiche est en préparation.
     effect(() => {
       if (this.enRetard() && !this.brouillon.modifie() && !this.envoi()) {
@@ -96,7 +114,7 @@ export class Editeur {
   }
 
   protected reprendre() {
-    const contenu = this.direct.contenu();
+    const contenu = this.affichage()?.contenu;
     if (contenu) this.brouillon.reprendre(contenu);
   }
 
@@ -300,13 +318,13 @@ export class Editeur {
 
   protected async valider() {
     if (this.envoi()) return;
+    const id = this.id();
     const envoyee = this.saisie();
     this.envoi.set(true);
     this.retour.set('Envoi…');
     try {
-      const { contenu, ecrans } = await firstValueFrom(this.contenus.valider(envoyee));
-      const affiche = this.direct.contenu();
-      if (!affiche || contenu.version > affiche.version) this.direct.contenu.set(contenu);
+      const { contenu, ecrans } = await firstValueFrom(this.contenus.valider(id, envoyee));
+      this.direct.recevoir(id, contenu);
       // Ce qui a été modifié pendant l'envoi reste en préparation.
       this.brouillon.depart.set(contenu);
       this.retour.set(
@@ -327,7 +345,7 @@ export class Editeur {
 
   private expliquer(erreur: unknown): string {
     if (erreur instanceof HttpErrorResponse) {
-      if ([400, 401, 403].includes(erreur.status)) return erreur.error.message;
+      if ([400, 401, 403, 404].includes(erreur.status)) return erreur.error.message;
       if (erreur.status === 413) return 'Image trop lourde.';
       if (erreur.status === 500) return "L'enregistrement n'a pas fonctionné.";
     }
