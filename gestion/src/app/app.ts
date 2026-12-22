@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { catchError, firstValueFrom, map, of, retry } from 'rxjs';
 import type { Contenu, Format, Position } from '../../../commun/contenu';
 import { Apercu } from './apercu';
 import { ContenuService, type Saisie } from './contenu.service';
@@ -70,7 +70,10 @@ export class App {
     () => this.enRetard() && this.modifie() && !this.envoi(),
   );
   protected readonly adresses = toSignal(
-    this.contenus.adresses().pipe(catchError(() => of<string[]>([]))),
+    this.contenus.adresses().pipe(
+      retry({ count: 10, delay: 2000 }), // le serveur peut démarrer après la page
+      catchError(() => of<string[]>([])),
+    ),
     { initialValue: [] },
   );
 

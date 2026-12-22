@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { ADRESSE_ANGULAR, guiderAccueil } from './accueil.js';
 import { AppModule } from './app.module.js';
 import { CHEMINS } from './chemins.js';
 import { configurer } from './configurer.js';
@@ -29,6 +30,7 @@ async function demarrer() {
   if (existsSync(CHEMINS.env)) process.loadEnvFile(CHEMINS.env);
   const port = Number(process.env.PORT) || 4321;
   const adresse = `http://localhost:${port}`;
+  const developpement = process.env.npm_lifecycle_event === 'dev'; // lancé par « npm run dev »
 
   if (!(await portLibre(port))) {
     console.error(
@@ -43,12 +45,13 @@ async function demarrer() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     forceCloseConnections: true,
   });
+  guiderAccueil(app, { developpement, gestion: CHEMINS.gestion });
   configurer(app);
   app.enableShutdownHooks();
   await app.listen(port);
 
-  console.log("\nL'application est démarrée. Laissez cette fenêtre ouverte.\n");
-  console.log(`  Saisir un contenu    : ${adresse}`);
+  console.log('\nLe serveur est démarré. Laissez cette fenêtre ouverte.\n');
+  console.log(`  Saisir un contenu    : ${developpement ? ADRESSE_ANGULAR : adresse}`);
   console.log(`  Écran (ce PC)        : ${adresse}/ecran`);
   for (const ip of adressesReseau())
     console.log(`  Écran (même Wi-Fi)   : http://${ip}:${port}/ecran`);

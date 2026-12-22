@@ -8,7 +8,7 @@ La page affichée sur les écrans n'utilise pas Angular, pour rester légère.
 ## Démarrer (Windows)
 
 1. Installez **Node.js**, version LTS, depuis <https://nodejs.org> (une seule fois).
-2. Double-cliquez sur **`demarrer.bat`**. La première fois, l'installation prend quelques minutes.
+2. Dans l'explorateur Windows, double-cliquez sur **`demarrer.bat`**. La première fois, l'installation prend quelques minutes.
 3. La page de saisie s'ouvre. Cliquez sur **Ouvrir un écran sur cet appareil**.
 4. Écrivez un texte, cliquez sur **Valider** : l'écran change.
 
@@ -38,9 +38,26 @@ Sur l'écran, bougez la souris ou touchez l'image pour voir les boutons **Plein 
 
 ## Développer
 
-Double-cliquez sur **`developper.bat`** (ou `npm run dev`), puis ouvrez <http://localhost:4200>.
-À chaque fichier enregistré dans VS Code, le programme concerné se recharge. Pour la page écran,
-actualisez le navigateur. Fermez d'abord `demarrer.bat`, car les deux utilisent le même serveur.
+Comme pour un projet Angular habituel, dans le terminal de VS Code (menu **Terminal > New Terminal**) :
+
+```
+npm install
+npm run dev
+```
+
+La page de saisie s'ouvre sur <http://localhost:4200>. `npm install` n'est à refaire que si les
+bibliothèques changent. À chaque fichier enregistré, le programme concerné se recharge. Pour la page
+écran, actualisez le navigateur. `Ctrl + C` arrête tout.
+
+| Adresse | Rôle pendant le développement |
+|---|---|
+| <http://localhost:4200> | Page de saisie, servie par Angular |
+| <http://localhost:4321> | Serveur NestJS. Sa page d'accueil renvoie vers la précédente |
+| <http://localhost:4321/ecran> | Page affichée sur les écrans |
+
+Les fichiers `.bat` sont de simples raccourcis, à double-cliquer dans l'explorateur Windows et non dans
+VS Code, qui les ouvre comme du texte. `developper.bat` lance les deux commandes ci-dessus.
+Fermez `demarrer.bat` avant de développer, car les deux utilisent le même serveur.
 
 | Dossier | Contenu |
 |---|---|

@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "scripts": {
     "build": "ng build",
-    "dev": "ng serve",
+    "dev": "ng serve --open",
     "test": "ng test --watch=false"
   },
   "private": true,
