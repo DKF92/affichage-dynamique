@@ -1,0 +1,12 @@
+{
+  "name": "affichage-dynamique",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Saisir un contenu, cliquer sur Valider, tous les écrans se mettent à jour.",
+  "main": "serveur.js",
+  "scripts": {
+    "start": "node serveur.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
