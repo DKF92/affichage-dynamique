@@ -1,0 +1,201 @@
+@let z = zone(); @if (z.type === 'forme') {
+<fieldset>
+  <legend>Mettre dans cette zone</legend>
+  <div class="rangee">
+    <button type="button" (click)="action.emit('en-texte')">Un texte</button>
+    <button type="button" (click)="action.emit('en-image')">Une image</button>
+  </div>
+</fieldset>
+<fieldset>
+  <legend>Forme</legend>
+  <div class="rangee">
+    <button
+      type="button"
+      [attr.aria-pressed]="z.forme === 'rectangle'"
+      (click)="changer({ forme: 'rectangle' })"
+    >
+      Rectangle
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="z.forme === 'ellipse'"
+      (click)="changer({ forme: 'ellipse' })"
+    >
+      Ovale
+    </button>
+  </div>
+</fieldset>
+<label>
+  Couleur
+  <input
+    #couleur
+    type="color"
+    [value]="z.couleur"
+    (input)="changer({ couleur: couleur.value }, 'couleur')"
+  />
+</label>
+} @else if (z.type === 'texte') {
+<label>
+  Texte
+  <textarea
+    #texte
+    rows="3"
+    maxlength="1000"
+    [value]="z.texte"
+    (input)="changer({ texte: texte.value }, 'texte')"
+  ></textarea>
+</label>
+<label>
+  Style d'écriture
+  <select #police (change)="changer({ police: $any(police.value) })">
+    @for (choix of polices; track choix[0]) {
+    <option [value]="choix[0]" [selected]="choix[0] === z.police">{{ choix[1] }}</option>
+    }
+  </select>
+</label>
+<div class="rangee">
+  <button
+    type="button"
+    aria-label="Gras"
+    title="Gras"
+    [attr.aria-pressed]="z.gras"
+    (click)="changer({ gras: !z.gras })"
+  >
+    <b>G</b>
+  </button>
+  <button
+    type="button"
+    aria-label="Italique"
+    title="Italique"
+    [attr.aria-pressed]="z.italique"
+    (click)="changer({ italique: !z.italique })"
+  >
+    <em>I</em>
+  </button>
+  @for (cote of ['gauche', 'centre', 'droite']; track cote) {
+  <button
+    type="button"
+    [attr.aria-label]="'Aligner : ' + cote"
+    [title]="'Aligner : ' + cote"
+    [attr.aria-pressed]="z.alignement === cote"
+    (click)="changer({ alignement: $any(cote) })"
+  >
+    <span class="lignes" [class]="cote"><i></i><i></i><i></i></span>
+  </button>
+  }
+</div>
+<label>
+  Place dans la zone
+  <select #vertical (change)="changer({ vertical: $any(vertical.value) })">
+    <option value="haut" [selected]="z.vertical === 'haut'">En haut</option>
+    <option value="milieu" [selected]="z.vertical === 'milieu'">Au milieu</option>
+    <option value="bas" [selected]="z.vertical === 'bas'">En bas</option>
+  </select>
+</label>
+<label class="case">
+  <input #auto type="checkbox" [checked]="!z.tailles" (change)="basculerTaille(z, auto.checked)" />
+  Le texte remplit sa zone
+</label>
+@if (z.tailles; as tailles) {
+<label>
+  Taille en {{ format() }}
+  <input
+    #taille
+    type="number"
+    min="10"
+    max="900"
+    step="5"
+    [value]="tailles[format()]"
+    (input)="changerTaille(z, taille.valueAsNumber)"
+  />
+</label>
+@if (tailleReelle() && tailleReelle() < tailles[format()]) {
+<p class="note">La zone est trop petite pour cette taille : le texte est réduit pour y tenir.</p>
+} }
+<label>
+  Couleur du texte
+  <input
+    #encre
+    type="color"
+    [value]="z.couleur"
+    (input)="changer({ couleur: encre.value }, 'couleur')"
+  />
+</label>
+<label class="case">
+  <input
+    #avecFond
+    type="checkbox"
+    [checked]="z.fond !== null"
+    (change)="basculerFond(z, avecFond.checked)"
+  />
+  Fond derrière le texte
+</label>
+@if (z.fond) {
+<label>
+  Couleur du fond
+  <input #fond type="color" [value]="z.fond" (input)="changer({ fond: fond.value }, 'fond')" />
+</label>
+} } @else {
+<button type="button" (click)="action.emit('en-image')">Remplacer l'image</button>
+<label>
+  Dans sa zone
+  <select #ajustement (change)="changer({ ajustement: $any(ajustement.value) })">
+    <option value="entiere" [selected]="z.ajustement === 'entiere'">Image entière</option>
+    <option value="floue" [selected]="z.ajustement === 'floue'">
+      Image entière, bords floutés
+    </option>
+    <option value="remplir" [selected]="z.ajustement === 'remplir'">
+      Remplir la zone (recadrée)
+    </option>
+  </select>
+</label>
+}
+
+<label>
+  Opacité
+  <input
+    #opacite
+    type="range"
+    min="5"
+    max="100"
+    step="5"
+    [value]="z.opacite"
+    (input)="changer({ opacite: opacite.valueAsNumber }, 'opacite')"
+  />
+</label>
+@if (z.type !== 'forme' || z.forme === 'rectangle') {
+<label>
+  Coins arrondis
+  <input
+    #arrondi
+    type="range"
+    min="0"
+    max="200"
+    step="5"
+    [value]="z.arrondi"
+    (input)="changer({ arrondi: arrondi.valueAsNumber }, 'arrondi')"
+  />
+</label>
+}
+
+<fieldset>
+  <legend>Position en {{ format() }}</legend>
+  <div class="rangee">
+    <button type="button" (click)="action.emit('centrer-x')">Centrer en largeur</button>
+    <button type="button" (click)="action.emit('centrer-y')">Centrer en hauteur</button>
+  </div>
+</fieldset>
+<fieldset>
+  <legend>Ordre</legend>
+  <div class="rangee">
+    <button type="button" (click)="action.emit('avancer')">Avancer</button>
+    <button type="button" (click)="action.emit('reculer')">Reculer</button>
+  </div>
+  @if (z.type !== 'texte') {
+  <button type="button" class="large" (click)="action.emit('fond')">Mettre en fond d'écran</button>
+  }
+</fieldset>
+<div class="rangee">
+  <button type="button" (click)="action.emit('dupliquer')">Dupliquer</button>
+  <button type="button" class="danger" (click)="action.emit('supprimer')">Supprimer</button>
+</div>

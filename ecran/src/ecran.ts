@@ -25,7 +25,7 @@ let affiche: Contenu | null = null; // contenu visible en ce moment
 let attendu: Contenu | null = null; // dernier contenu reçu
 let rotation = lireMemoire<number>('rotation') || 0;
 
-function dessiner() {
+function dessiner(refaire = false) {
   if (!affiche) return;
   const couche = rotation % 180 !== 0;
   const largeur = couche ? window.innerHeight : window.innerWidth;
@@ -33,37 +33,47 @@ function dessiner() {
   cadre.style.width = largeur + 'px';
   cadre.style.height = hauteur + 'px';
   cadre.style.transform = 'translate(-50%, -50%) rotate(' + rotation + 'deg)';
-  dessinerAffiche(cadre, affiche, largeur, hauteur);
+  dessinerAffiche(cadre, affiche, largeur, hauteur, refaire);
 }
 
-// L'ancien contenu reste visible tant que la nouvelle image n'est pas téléchargée.
+function charger(adresse: string) {
+  return new Promise<void>((pret, echec) => {
+    const image = new Image();
+    image.onload = () => pret();
+    image.onerror = echec;
+    image.src = adresse;
+  });
+}
+
+// L'ancien contenu reste visible tant que les nouvelles images ne sont pas toutes téléchargées.
 function recevoir(contenu: Contenu) {
   attendu = contenu;
-  const montrer = () => {
-    if (attendu !== contenu) return;
-    affiche = contenu;
-    garder('contenu', contenu);
-    dessiner();
-  };
-  if (!contenu.image) return montrer();
-  const image = new Image();
-  image.onload = montrer;
-  image.onerror = () =>
-    setTimeout(() => {
-      if (attendu === contenu) recevoir(contenu);
-    }, 5000);
-  image.src = contenu.image;
+  const images = contenu.zones.map((zone) => (zone.type === 'image' ? zone.image : ''));
+  Promise.all(images.filter(Boolean).map(charger)).then(
+    () => {
+      if (attendu !== contenu) return;
+      affiche = contenu;
+      garder('contenu', contenu);
+      dessiner();
+    },
+    () =>
+      setTimeout(() => {
+        if (attendu === contenu) recevoir(contenu);
+      }, 5000),
+  );
 }
 
 const memoire = lireMemoire<Contenu>('contenu');
-if (memoire) recevoir(memoire);
+if (memoire?.zones) recevoir(memoire); // une mémoire d'avant les zones est ignorée
 ouvrirDirect('ecran', {
   contenu: recevoir,
   etat: (relie) => {
     horsLiaison.hidden = relie;
   },
 });
-window.addEventListener('resize', dessiner);
+window.addEventListener('resize', () => dessiner());
+// La taille des textes dépend de la police : on la recalcule quand une police vient d'arriver.
+document.fonts?.addEventListener('loadingdone', () => dessiner(true));
 
 let minuterie: number | undefined;
 function montrerReglages() {

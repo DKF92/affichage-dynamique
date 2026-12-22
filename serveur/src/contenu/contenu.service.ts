@@ -1,36 +1,48 @@
-import { BadRequestException, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
+import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import { desc } from 'drizzle-orm';
 import { BaseService } from '../base/base.service.js';
-import { contenus, type Positions } from '../base/schema.js';
+import { contenus } from '../base/schema.js';
 import { DirectService } from '../direct/direct.service.js';
 import { ImagesService } from './images.service.js';
 import type { ValiderContenuDto } from './valider-contenu.dto.js';
+import type { Zone } from './zones.dto.js';
 
 export interface Contenu {
   version: number;
-  titre: string;
-  message: string;
   couleur: string;
-  image: string | null;
-  positions: Positions;
+  zones: Zone[];
 }
 
 const CONTENU_INITIAL: Contenu = {
   version: 0,
-  titre: 'Bienvenue',
-  message: 'Votre premier contenu apparaîtra ici.',
   couleur: '#14532d',
-  image: null,
-  positions: { portrait: null, paysage: null },
+  zones: [
+    {
+      id: 'bienvenue',
+      type: 'texte',
+      places: {
+        portrait: { x: 8, y: 35, l: 84, h: 30, rotation: 0 },
+        paysage: { x: 10, y: 25, l: 80, h: 50, rotation: 0 },
+      },
+      opacite: 100,
+      arrondi: 0,
+      texte: 'Bienvenue',
+      couleur: '#ffffff',
+      fond: null,
+      police: 'montserrat',
+      gras: true,
+      italique: false,
+      alignement: 'centre',
+      vertical: 'milieu',
+      tailles: null,
+    },
+  ],
 };
 
 const COLONNES = {
   version: contenus.version,
-  titre: contenus.titre,
-  message: contenus.message,
   couleur: contenus.couleur,
-  image: contenus.image,
-  positions: contenus.positions,
+  zones: contenus.zones,
 };
 
 @Injectable()
@@ -58,18 +70,13 @@ export class ContenuService implements OnApplicationBootstrap {
   }
 
   async valider(saisie: ValiderContenuDto): Promise<Contenu> {
-    const { titre, message, couleur } = saisie;
-    if (!titre && !message && !saisie.image) {
-      throw new BadRequestException('Écrivez un texte ou choisissez une image.');
+    const { couleur, zones } = saisie;
+    for (const zone of zones) {
+      if (zone.type === 'image') this.images.verifier(zone.image);
     }
-    const image = saisie.image ? await this.images.enregistrer(saisie.image) : null;
-    const positions = {
-      portrait: saisie.positions?.portrait ?? null,
-      paysage: saisie.positions?.paysage ?? null,
-    };
     const [nouveau] = await this.base.db
       .insert(contenus)
-      .values({ titre, message, couleur, image, positions })
+      .values({ couleur, zones })
       .returning(COLONNES);
 
     // Si deux personnes valident au même instant, la version la plus récente l'emporte partout.

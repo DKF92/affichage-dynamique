@@ -1,0 +1,235 @@
+:host {
+  display: block;
+  /* Les poignées peuvent dépasser de l'affiche, sans élargir la page. */
+  overflow-x: clip;
+  overflow-clip-margin: 12px;
+  color: var(--encre, #15211a);
+}
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--trait, #dbe1da);
+  border-radius: var(--rayon, 10px);
+}
+button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: var(--surface, #fff);
+  border: 1px solid var(--trait, #dbe1da);
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--fond, #f3f5f1);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button[aria-pressed='true'] {
+  background: var(--fond, #f3f5f1);
+  border-color: var(--marque, #14532d);
+  box-shadow: inset 0 0 0 1px var(--marque, #14532d);
+}
+.icone {
+  width: 42px;
+  padding: 0;
+}
+svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.separateur {
+  width: 1px;
+  height: 24px;
+  background: var(--trait, #dbe1da);
+}
+#retour {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+#valider {
+  padding: 8px 24px;
+  color: #fff;
+  background: var(--marque, #14532d);
+  border-color: var(--marque, #14532d);
+}
+#valider:hover:not(:disabled) {
+  background: var(--marque-vive, #1f7a44);
+}
+#autre-version {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #fef3c7;
+  border-radius: var(--rayon, 10px);
+}
+#autre-version p {
+  margin: 0;
+}
+.atelier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 288px;
+  gap: 24px;
+  align-items: start;
+  margin: 16px 0 32px;
+}
+.aide {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--encre-douce, #55635a);
+}
+/* Même hauteur pour les deux : 16/9 et 9/16. La marge du bas laisse la place à la poignée. */
+.scenes {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  padding-bottom: 44px;
+}
+.scenes > .paysage {
+  flex: 256 1 0;
+}
+.scenes > .portrait {
+  flex: 81 1 0;
+}
+aside {
+  display: grid;
+  gap: 16px;
+}
+.panneau {
+  min-width: 0;
+  padding: 16px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--trait, #dbe1da);
+  border-radius: var(--rayon, 10px);
+}
+.panneau h2 {
+  margin: 0 0 14px;
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+ol {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+li {
+  min-width: 0;
+}
+li button {
+  justify-content: flex-start;
+  width: 100%;
+  font-weight: 400;
+  border-color: transparent;
+}
+li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+#couleur {
+  display: block;
+  width: 100%;
+  height: 38px;
+  margin-top: 6px;
+  padding: 3px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--trait, #dbe1da);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.court {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .atelier > section {
+    position: sticky;
+    top: 80px;
+  }
+}
+@media (max-width: 1000px) {
+  .atelier {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .scenes {
+    flex-direction: column;
+    gap: 44px;
+  }
+  .scenes > * {
+    flex: none;
+    width: 100%;
+  }
+  .scenes > .portrait {
+    width: 62%;
+    margin: 0 auto;
+  }
+  .long,
+  .separateur {
+    display: none;
+  }
+  .court {
+    display: inline;
+  }
+  .barre {
+    gap: 6px;
+  }
+  .barre button {
+    gap: 5px;
+    padding: 8px;
+    font-size: 14px;
+  }
+  #retour {
+    flex-basis: 100%;
+    order: 1;
+    text-align: left;
+  }
+  #retour:empty {
+    display: none;
+  }
+  .barre .icone {
+    width: 34px;
+    padding: 0;
+  }
+  #valider {
+    margin-left: auto;
+  }
+}

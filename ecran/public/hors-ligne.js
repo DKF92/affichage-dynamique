@@ -2,7 +2,23 @@
 // Garde une copie de la page écran et des images pour continuer à afficher sans réseau.
 // Le réseau est toujours essayé en premier, pour ne jamais servir une ancienne version par erreur.
 const CACHE = 'ecran-v1';
-const PAGES = ['/ecran/', '/ecran/ecran.css', '/ecran/ecran.js'];
+const POLICES = [
+  'inter-400',
+  'inter-700',
+  'montserrat-400',
+  'montserrat-700',
+  'oswald-400',
+  'oswald-700',
+  'playfair-display-400',
+  'playfair-display-700',
+  'pacifico-400',
+];
+const PAGES = [
+  '/ecran/',
+  '/ecran/ecran.css',
+  '/ecran/ecran.js',
+  ...POLICES.map((nom) => `/ecran/${nom}.woff2`),
+];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

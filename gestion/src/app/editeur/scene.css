@@ -1,0 +1,130 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--encre-douce, #55635a);
+}
+:host(.active) h2 {
+  color: var(--marque, #14532d);
+}
+.plan {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:host(.portrait) .plan {
+  aspect-ratio: 9 / 16;
+}
+.cadre {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    0 1px 2px rgb(21 33 26 / 12%),
+    0 8px 24px rgb(21 33 26 / 14%);
+}
+.prises {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.prise,
+.selection,
+.trace,
+.repere,
+.poignee {
+  position: absolute;
+}
+.prise {
+  cursor: pointer;
+}
+.prise:hover {
+  outline: 2px solid rgb(37 99 235 / 60%);
+  outline-offset: -2px;
+}
+.prise:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: -3px;
+}
+.prise.choisie {
+  cursor: move;
+  touch-action: none;
+}
+.prise.vide {
+  outline: 2px dashed #94a3b8;
+}
+.dessiner,
+.dessiner .prise {
+  cursor: crosshair;
+  touch-action: none;
+}
+.selection {
+  pointer-events: none;
+  outline: 2px solid rgb(37 99 235 / 45%);
+}
+:host(.active) .selection {
+  outline-color: #2563eb;
+}
+.trace {
+  pointer-events: none;
+  background: rgb(37 99 235 / 20%);
+  outline: 2px solid #2563eb;
+}
+.repere {
+  pointer-events: none;
+  background: #e11d8f;
+}
+.repere.vertical {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.repere.horizontal {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+.poignee {
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  background: #fff;
+  border: 2px solid #2563eb;
+  border-radius: 3px;
+  pointer-events: auto;
+  touch-action: none;
+}
+/* Surface de contact plus large que le dessin, surtout pour le doigt */
+.poignee::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.poignee.rotation {
+  top: calc(100% + 24px);
+  left: 50%;
+  border-radius: 50%;
+  cursor: grab;
+}
+@media (pointer: coarse) {
+  .poignee {
+    width: 16px;
+    height: 16px;
+    margin: -8px;
+  }
+  .poignee::after {
+    inset: -10px;
+  }
+}
+.alerte {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #b45309;
+}

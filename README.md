@@ -1,6 +1,6 @@
 # Affichage dynamique
 
-On saisit un contenu, on clique sur **Valider**, et tous les écrans connectés se mettent à jour.
+On compose une affiche (textes, images, zones), on clique sur **Valider**, et tous les écrans connectés se mettent à jour.
 
 Technologies : **Angular** (page de saisie), **NestJS** (serveur), **PostgreSQL** (données).
 La page affichée sur les écrans n'utilise pas Angular, pour rester légère.
@@ -10,7 +10,7 @@ La page affichée sur les écrans n'utilise pas Angular, pour rester légère.
 1. Installez **Node.js**, version LTS, depuis <https://nodejs.org> (une seule fois).
 2. Dans l'explorateur Windows, double-cliquez sur **`demarrer.bat`**. La première fois, l'installation prend quelques minutes.
 3. La page de saisie s'ouvre. Cliquez sur **Ouvrir un écran sur cet appareil**.
-4. Écrivez un texte, cliquez sur **Valider** : l'écran change.
+4. Ajoutez un texte ou une image, placez-les, cliquez sur **Valider** : l'écran change.
 
 Laissez la fenêtre noire ouverte : c'est elle qui fait fonctionner l'application.
 Sur Mac et Linux : `npm install`, `npm run build`, `npm start`, puis <http://localhost:4321>.
@@ -27,6 +27,19 @@ Node.js, acceptez pour les **réseaux privés**.
 
 Sur l'écran, bougez la souris ou touchez l'image pour voir les boutons **Plein écran** et
 **Tourner l'image** (utile pour une télévision fixée en portrait).
+
+## Composer une affiche
+
+- **Texte**, **Image** et **Dessiner une zone** ajoutent un élément. Une zone dessinée peut rester une
+  couleur, ou recevoir un texte ou une image.
+- Glissez un élément pour le déplacer, tirez ses poignées pour l'agrandir, et la poignée ronde pour le
+  tourner. Des lignes roses signalent les alignements ; `Ctrl` les désactive.
+- Le paysage et le portrait ont chacun leur disposition. Le contenu, lui, est commun.
+- Une image garde toujours ses proportions.
+- Clavier : flèches pour déplacer (`Maj` pour aller plus vite), `Suppr`, `Ctrl + Z`, `Ctrl + Y`, `Ctrl + D`
+  pour dupliquer.
+
+Rien ne part aux écrans avant le clic sur **Valider**.
 
 ## Limites actuelles
 
@@ -62,12 +75,14 @@ Fermez `demarrer.bat` avant de développer, car les deux utilisent le même serv
 
 | Dossier | Contenu |
 |---|---|
-| `gestion/` | Page de saisie, en Angular |
+| `gestion/` | Page de gestion, en Angular. L'éditeur est dans `src/app/editeur/` |
 | `serveur/` | Serveur NestJS |
 | `ecran/` | Page affichée sur les écrans |
-| `commun/` | Code partagé par `gestion` et `ecran`, dont le dessin de l'affiche |
+| `commun/` | Code partagé par `gestion` et `ecran` : format des zones, dessin de l'affiche, polices |
 | `donnees/` | Base et images, créées au démarrage et non envoyées sur GitHub |
 
+- Ajouter un type de zone (vidéo, météo…) : le décrire dans `commun/contenu.ts` et
+  `serveur/src/contenu/zones.dto.ts`, puis le dessiner dans `commun/affiche.ts`.
 - Tests : `npm test`
 - Après une modification de `serveur/src/base/schema.ts` : `npm run migration -w serveur` crée le
   fichier qui met la base à jour au prochain démarrage.
@@ -87,8 +102,8 @@ Si PowerShell refuse `npm`, écrivez `npm.cmd` à la place.
 
 **Le trajet d'un clic sur « Valider »**, à lire dans cet ordre :
 
-1. `gestion/src/app/app.ts`, méthode `valider()` : envoie la saisie au serveur.
-2. `serveur/src/contenu/valider-contenu.dto.ts` : NestJS vérifie la saisie avant d'aller plus loin.
+1. `gestion/src/app/editeur/editeur.ts`, méthode `valider()` : envoie l'affiche au serveur.
+2. `serveur/src/contenu/valider-contenu.dto.ts` et `zones.dto.ts` : NestJS vérifie la saisie avant d'aller plus loin.
 3. `serveur/src/contenu/contenu.controller.ts` : reçoit la demande et la confie au service.
 4. `serveur/src/contenu/contenu.service.ts` : l'enregistre dans PostgreSQL.
 5. `serveur/src/direct/direct.service.ts` : l'envoie à tous les postes connectés.

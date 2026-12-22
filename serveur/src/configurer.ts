@@ -11,7 +11,8 @@ function premierMessage(erreurs: ValidationError[]): string {
 
 // Réglages communs à l'application et aux tests.
 export function configurer(app: NestExpressApplication) {
-  app.useBodyParser('json', { limit: '12mb' });
+  app.useBodyParser('json', { limit: '1mb' });
+  app.useBodyParser('raw', { type: ['image/jpeg', 'image/png'], limit: '20mb' });
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,

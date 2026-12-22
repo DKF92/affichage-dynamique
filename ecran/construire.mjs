@@ -8,6 +8,8 @@ const options = {
   minify: true,
   target: 'es2017',
   outdir: 'dist',
+  loader: { '.woff2': 'file' },
+  assetNames: '[name]',
   logLevel: 'info',
 };
 
