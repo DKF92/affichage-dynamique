@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { Confirmation } from './confirmation';
 import { Copier } from './copier';
 import { Envoi } from './envoi';
+import { Icone } from './icone';
 import { type Role, SessionService } from './session.service';
 
 interface Membre {
@@ -18,7 +19,7 @@ interface Membre {
 
 @Component({
   selector: 'app-equipe',
-  imports: [ReactiveFormsModule, DatePipe, Copier],
+  imports: [ReactiveFormsModule, DatePipe, Copier, Icone],
   templateUrl: './equipe.html',
   styleUrl: './equipe.css',
 })
@@ -50,6 +51,10 @@ export class Equipe {
   protected readonly lien = signal<{ adresse: string; membre: Membre; courriel: string } | null>(
     null,
   );
+
+  protected initiale(nom: string) {
+    return nom.trim().charAt(0).toUpperCase();
+  }
 
   protected async inviter() {
     await this.envoi.lancer(async () => {

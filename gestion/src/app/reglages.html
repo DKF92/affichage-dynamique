@@ -1,7 +1,18 @@
-<h1>Réglages</h1>
+<header class="titre-page">
+  <div>
+    <h1>Réglages</h1>
+    <p class="sous-titre">Votre compte et votre entreprise.</p>
+  </div>
+</header>
 
 <section class="carte">
-  <h2>Mon compte</h2>
+  <div class="sujet">
+    <span class="pastille"><app-icone nom="personne" /></span>
+    <div>
+      <h2>Mon compte</h2>
+      <p>Votre nom et l'adresse qui sert à vous connecter.</p>
+    </div>
+  </div>
   <form [formGroup]="compte" ngNativeValidate (ngSubmit)="enregistrerCompte()">
     <p>
       <label for="nom">Nom</label>
@@ -32,7 +43,13 @@
 </section>
 
 <section class="carte">
-  <h2>Mot de passe</h2>
+  <div class="sujet">
+    <span class="pastille"><app-icone nom="cadenas" /></span>
+    <div>
+      <h2>Mot de passe</h2>
+      <p>En le changeant, vos autres appareils sont déconnectés.</p>
+    </div>
+  </div>
   <form [formGroup]="motDePasse" ngNativeValidate (ngSubmit)="changerMotDePasse()">
     <p>
       <label for="actuel">Mot de passe actuel</label>
@@ -65,7 +82,13 @@
 
 @if (session.peut('administrer')) {
 <section class="carte">
-  <h2>Entreprise</h2>
+  <div class="sujet">
+    <span class="pastille"><app-icone nom="entreprise" /></span>
+    <div>
+      <h2>Entreprise</h2>
+      <p>Le nom que voit toute votre équipe.</p>
+    </div>
+  </div>
   <form [formGroup]="entreprise" ngNativeValidate (ngSubmit)="renommerEntreprise()">
     <p>
       <label for="entreprise">Nom de l'entreprise</label>
@@ -81,14 +104,23 @@
 }
 
 <section class="carte">
-  <h2>Connexions</h2>
-  <p>Un appareil perdu ou prêté ? Déconnectez votre compte partout ailleurs.</p>
-  <div class="rangee">
-    <button type="button" class="bouton" (click)="deconnecterAutres()">
-      Déconnecter mes autres appareils
-    </button>
-    <button type="button" class="bouton" (click)="session.deconnecter()">Se déconnecter ici</button>
+  <div class="sujet">
+    <span class="pastille"><app-icone nom="sortie" /></span>
+    <div>
+      <h2>Connexions</h2>
+      <p>Un appareil perdu ou prêté ? Déconnectez votre compte partout ailleurs.</p>
+    </div>
   </div>
-  <p class="erreur" role="alert">{{ envois.autres.erreur() }}</p>
-  <p class="succes" role="status">{{ envois.autres.succes() }}</p>
+  <div>
+    <div class="rangee">
+      <button type="button" class="bouton" (click)="deconnecterAutres()">
+        Déconnecter mes autres appareils
+      </button>
+      <button type="button" class="bouton" (click)="session.deconnecter()">
+        Se déconnecter ici
+      </button>
+    </div>
+    <p class="erreur" role="alert">{{ envois.autres.erreur() }}</p>
+    <p class="succes" role="status">{{ envois.autres.succes() }}</p>
+  </div>
 </section>

@@ -1,5 +1,6 @@
 import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
 import type { Format, Police, Zone, ZoneTexte } from '../../../../commun/contenu';
+import { Icone } from '../icone';
 import { encreSur } from './zones';
 
 export type Action =
@@ -21,9 +22,16 @@ const NOMS_POLICES: [Police, string][] = [
   ['pacifico', 'Manuscrite'],
 ];
 
+const NOMS_HAUTEURS: [ZoneTexte['vertical'], string][] = [
+  ['haut', 'En haut'],
+  ['milieu', 'Au milieu'],
+  ['bas', 'En bas'],
+];
+
 // Réglages de la zone choisie.
 @Component({
   selector: 'app-reglages',
+  imports: [Icone],
   templateUrl: './reglages.html',
   styleUrl: './reglages.css',
 })
@@ -37,6 +45,7 @@ export class Reglages {
   readonly action = output<Action>();
 
   protected readonly polices = NOMS_POLICES;
+  protected readonly hauteurs = NOMS_HAUTEURS;
   protected readonly tailleReelle = computed(
     () => this.tailles()[this.format()].get(this.zone().id) ?? 0,
   );
