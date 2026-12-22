@@ -1,8 +1,11 @@
+import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
+import { Confirmation } from './confirmation';
 import type { Editeur } from './editeur/editeur';
 import { connecte, deconnecte } from './session.service';
 
 // Chaque page est téléchargée seulement quand on l'ouvre. `droit` : voir SessionService.
+// `pleinePage` : la page occupe toute la fenêtre et le menu se réduit (voir Cadre).
 export const routes: Routes = [
   {
     path: 'connexion',
@@ -36,10 +39,16 @@ export const routes: Routes = [
         path: 'affichage',
         title: 'Affichage · Affichage dynamique',
         canActivate: [connecte],
-        data: { droit: 'publier' },
+        data: { droit: 'publier', pleinePage: true },
         canDeactivate: [
           (page: Editeur) =>
-            !page.modifie() || confirm('Quitter la page ? L’affiche non validée sera perdue.'),
+            !page.modifie() ||
+            inject(Confirmation).demander({
+              titre: 'Quitter sans valider ?',
+              texte: "Vos changements ne sont pas partis aux écrans. L'affiche sera perdue.",
+              action: 'Quitter',
+              danger: true,
+            }),
         ],
         loadComponent: () => import('./editeur/editeur').then((m) => m.Editeur),
       },

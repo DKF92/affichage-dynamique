@@ -3,6 +3,7 @@ import { httpResource, HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
+import { Confirmation } from './confirmation';
 import { Copier } from './copier';
 import { Envoi } from './envoi';
 import { type Role, SessionService } from './session.service';
@@ -23,6 +24,7 @@ interface Membre {
 })
 export class Equipe {
   private readonly http = inject(HttpClient);
+  private readonly confirmation = inject(Confirmation);
   protected readonly session = inject(SessionService);
   protected readonly membres = httpResource<Membre[]>(() => '/api/equipe', { defaultValue: [] });
   protected readonly journal = httpResource<
@@ -82,7 +84,13 @@ export class Equipe {
   }
 
   protected async retirer(membre: Membre) {
-    if (!confirm(`Retirer ${membre.nom} de l'équipe ? Son accès s'arrête tout de suite.`)) return;
+    const accord = await this.confirmation.demander({
+      titre: `Retirer ${membre.nom} de l'équipe ?`,
+      texte: "Son accès s'arrête tout de suite.",
+      action: 'Retirer',
+      danger: true,
+    });
+    if (!accord) return;
     await this.action.lancer(async () => {
       await firstValueFrom(this.http.delete(`/api/equipe/${membre.id}`));
       if (this.lien()?.membre.email === membre.email) this.lien.set(null);
