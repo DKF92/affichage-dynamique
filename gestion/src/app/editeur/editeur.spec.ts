@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
-import type { Contenu, ZoneTexte } from '../../../../commun/contenu';
+import type { Affichage, Contenu, ZoneTexte } from '../../../../commun/contenu';
 import { ContenuService, type Saisie } from '../contenu.service';
 import { DirectService } from '../direct.service';
 import { Editeur } from './editeur';
@@ -14,9 +15,16 @@ const contenu = (version: number, texte: string): Contenu => ({
 });
 
 describe('Éditeur', () => {
-  const direct = { contenu: signal<Contenu | null>(null), ecrans: signal(1), relie: signal(true) };
+  const affichages = signal<Affichage[] | null>(null);
+  const direct = {
+    affichages,
+    recevoir: (id: string, contenu: Contenu) =>
+      affichages.update((liste) => liste!.map((a) => (a.id === id ? { ...a, contenu } : a))),
+  };
+  const montrer = (contenu: Contenu) => direct.recevoir('a1', contenu);
   let reponse: Subject<{ contenu: Contenu; ecrans: number }>;
   let envoyee: Saisie | null;
+  let destination: string;
   let fixture: ComponentFixture<Editeur>;
   let page: HTMLElement;
 
@@ -44,39 +52,68 @@ describe('Éditeur', () => {
         disconnect() {}
       },
     );
-    direct.contenu.set(contenu(1, 'Ancien'));
+    affichages.set([
+      { id: 'a1', nom: 'Vitrine', contenu: contenu(1, 'Ancien') },
+      { id: 'a2', nom: 'Caisse', contenu: contenu(1, 'Merci') },
+    ]);
     reponse = new Subject();
     envoyee = null;
-    const valider = (saisie: Saisie) => {
+    const valider = (id: string, saisie: Saisie) => {
+      destination = id;
       envoyee = saisie;
       return reponse;
     };
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: DirectService, useValue: direct },
         { provide: ContenuService, useValue: { valider } },
       ],
     });
     fixture = TestBed.createComponent(Editeur);
+    fixture.componentRef.setInput('id', 'a1');
     page = fixture.nativeElement;
     await fixture.whenStable();
   });
 
   it("suit les autres postes quand rien n'est en préparation", async () => {
     expect(elements()).toEqual(['Ancien']);
-    direct.contenu.set(contenu(2, 'Nouveau'));
+    montrer(contenu(2, 'Nouveau'));
     await fixture.whenStable();
     expect(elements()).toEqual(['Nouveau']);
   });
 
   it("garde l'affiche en cours quand un autre poste valide, puis permet de l'abandonner", async () => {
     await ecrire('Brouillon');
-    direct.contenu.set(contenu(2, 'Nouveau'));
+    montrer(contenu(2, 'Nouveau'));
     await fixture.whenStable();
     expect(elements()).toEqual(['Brouillon']);
     await cliquer('#autre-version button');
     expect(elements()).toEqual(['Nouveau']);
     expect(page.querySelector('#autre-version')).toBeNull();
+  });
+
+  it("n'envoie et ne suit que son propre affichage", async () => {
+    expect(page.querySelector('h1')!.textContent).toBe('Vitrine');
+    direct.recevoir('a2', contenu(5, 'Bonsoir'));
+    await fixture.whenStable();
+    expect(elements()).toEqual(['Ancien']);
+    await cliquer('#valider');
+    expect(destination).toBe('a1');
+  });
+
+  it("repart de l'autre affichage quand l'adresse change", async () => {
+    fixture.componentRef.setInput('id', 'a2'); // même version, contenu différent
+    await fixture.whenStable();
+    expect(elements()).toEqual(['Merci']);
+  });
+
+  it("prévient quand l'affichage a été supprimé ailleurs", async () => {
+    await ecrire('Brouillon');
+    affichages.update((liste) => liste!.slice(1));
+    await fixture.whenStable();
+    expect(page.querySelector('[role="alert"]')!.textContent).toContain("n'existe plus");
+    expect(elements()).toEqual(['Brouillon']);
   });
 
   it("garde ce qui est modifié pendant l'envoi", async () => {

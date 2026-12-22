@@ -1,6 +1,7 @@
 # Affichage dynamique
 
-On compose une affiche (textes, images, zones), on clique sur **Valider**, et tous les écrans connectés se mettent à jour.
+On compose une affiche (textes, images, zones), on clique sur **Valider**, et les écrans connectés se mettent à jour.
+On peut créer plusieurs affichages (vitrine, caisse…), chacun avec son contenu, son lien et son QR code.
 
 Technologies : **Angular** (page de gestion), **NestJS** (serveur), **PostgreSQL** (données).
 La page affichée sur les écrans n'utilise pas Angular, pour rester légère.
@@ -11,8 +12,8 @@ La page affichée sur les écrans n'utilise pas Angular, pour rester légère.
 2. Dans l'explorateur Windows, double-cliquez sur **`demarrer.bat`**. La première fois, l'installation prend quelques minutes.
 3. La page de gestion s'ouvre. La première fois, créez votre espace : le nom de l'entreprise, votre
    adresse e-mail et un mot de passe. Cela se fait depuis cet ordinateur uniquement.
-4. Page **Écrans** : cliquez sur **Ouvrir un écran sur cet appareil**.
-5. Page **Affichage** : ajoutez un texte ou une image, placez-les, cliquez sur **Valider**. L'écran change.
+4. Page **Affichages** : sur votre affichage, cliquez sur **Lien et QR code**, puis **Ouvrir sur cet appareil**.
+5. Cliquez sur **Modifier**, ajoutez un texte ou une image, placez-les, cliquez sur **Valider**. L'écran change.
 
 Laissez la fenêtre noire ouverte : c'est elle qui fait fonctionner l'application.
 Sur Mac et Linux : `npm install`, `npm run build`, `npm start`, puis <http://localhost:4321>.
@@ -23,10 +24,15 @@ renseignez `DATABASE_URL`. Les tables se créent toutes seules.
 
 ## Afficher sur une télévision, une tablette ou un téléphone
 
-L'appareil doit être sur le même Wi-Fi que l'ordinateur. Ouvrez dans son navigateur l'adresse indiquée
-dans la page **Écrans**, par exemple `http://192.168.1.20:4321/e/3f9a…`. La fin de l'adresse est la clé qui
-relie l'écran à votre entreprise. Si Windows demande une autorisation pour
-Node.js, acceptez pour les **réseaux privés**.
+L'appareil doit être sur le même Wi-Fi que l'ordinateur. Dans la page **Affichages**, cliquez sur
+**Lien et QR code** :
+
+- téléphone ou tablette : scannez le QR code ;
+- télévision ou ordinateur : tapez l'adresse, par exemple `192.168.1.20:4321/e/3f9a…`.
+
+La fin de l'adresse est la clé de l'affichage : chaque lien ouvre toujours le même affichage. Plusieurs
+écrans peuvent ouvrir le même lien. Si Windows demande une autorisation pour Node.js, acceptez pour les
+**réseaux privés**.
 
 Sur l'écran, bougez la souris ou touchez l'image pour voir les boutons **Plein écran** et
 **Tourner l'image** (utile pour une télévision fixée en portrait).
@@ -35,8 +41,12 @@ Si le serveur s'arrête, l'écran garde sa dernière affiche (un point orange ap
 se met à jour seul au retour du serveur. Si l'application a été mise à jour entre-temps, il recharge sa
 page une fois ; le plein écran demandé avec le bouton est alors à remettre.
 
-Les écrans installés avant les comptes, ouverts sur `/ecran` sans clé, continuent de fonctionner. Ils
-s'arrêtent seulement si un administrateur clique sur **Changer la clé** dans la page **Écrans**.
+Les écrans installés avant cette version montrent l'**Affichage principal**, sans rien changer. Un
+administrateur peut couper un lien trop diffusé avec **Remplacer ce lien** : les écrans de cet affichage
+s'arrêtent alors, les autres continuent.
+
+Pour essayer plusieurs écrans sur un seul ordinateur, ne dépassez pas 5 onglets dans un même navigateur :
+au-delà, il fait attendre les suivants.
 
 ## Composer une affiche
 
@@ -53,7 +63,7 @@ Rien ne part aux écrans avant le clic sur **Valider**.
 
 ## Comptes et droits
 
-| Rôle | Voir l'affichage | Changer l'affichage, relier un écran | Équipe, entreprise, clé des écrans |
+| Rôle | Voir les affichages | Créer, changer, supprimer, relier un écran | Équipe, entreprise, remplacer un lien |
 |---|---|---|---|
 | Lecteur | oui | | |
 | Éditeur | oui | oui | |
@@ -101,7 +111,7 @@ Fermez `demarrer.bat` avant de développer, car les deux utilisent le même serv
 
 | Dossier | Contenu |
 |---|---|
-| `gestion/` | Page de gestion, en Angular. L'éditeur est dans `src/app/editeur/` |
+| `gestion/` | Page de gestion, en Angular. L'éditeur est dans `src/app/editeur/`, la liste et les liens dans `src/app/affichages/` |
 | `serveur/` | Serveur NestJS |
 | `ecran/` | Page affichée sur les écrans |
 | `commun/` | Code partagé par `gestion` et `ecran` : format des zones, dessin de l'affiche, polices |
@@ -133,7 +143,8 @@ Si PowerShell refuse `npm`, écrivez `npm.cmd` à la place.
 2. `serveur/src/contenu/valider-contenu.dto.ts` et `zones.dto.ts` : NestJS vérifie la saisie avant d'aller plus loin.
 3. `serveur/src/contenu/contenu.controller.ts` : reçoit la demande et la confie au service.
 4. `serveur/src/contenu/contenu.service.ts` : l'enregistre dans PostgreSQL.
-5. `serveur/src/direct/direct.service.ts` : l'envoie à tous les postes connectés.
+5. `serveur/src/affichages/affichages.service.ts`, méthode `montrer()` : l'envoie aux écrans de cet
+   affichage et aux pages de gestion de l'entreprise, par `direct.service.ts`.
 6. `ecran/src/ecran.ts`, fonction `recevoir()` : l'écran affiche le nouveau contenu.
 
 ## Sécurité : règles pour la suite du développement

@@ -14,6 +14,10 @@
   background: var(--surface);
   border-bottom: 1px solid var(--trait);
 }
+/* Se rapproche du bord : l'icône s'aligne sur la marge */
+.barre .retour {
+  margin: 0 -10px 0 -10px;
+}
 h1 {
   min-width: 0;
   margin: 0;
@@ -44,7 +48,8 @@ h1 {
   flex: none;
   min-width: 112px;
 }
-#autre-version {
+#autre-version,
+.disparu {
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -57,7 +62,8 @@ h1 {
   font-size: 15px;
   font-weight: 600;
 }
-#autre-version p {
+#autre-version p,
+.disparu {
   margin: 0;
 }
 

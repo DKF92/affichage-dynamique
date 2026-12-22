@@ -1,20 +1,34 @@
-import type { Contenu } from './contenu';
+import type { Affichage, Contenu } from './contenu';
 
 const SILENCE_MAX = 15000; // le serveur donne un signal toutes les 5 secondes
 
-interface Reactions {
-  contenu(contenu: Contenu): void;
-  postes?(nombre: { ecrans: number }): void;
+interface ReactionsEcran {
   etat(relie: boolean): void;
-  programme?(programme: { numero: string }): void; // page écran installée sur le serveur
-  nonRelie?(): void; // la clé de l'écran est absente ou n'est plus valable
+  contenu(contenu: Contenu): void;
+  programme(programme: { numero: string }): void; // page écran installée sur le serveur
+  nonRelie(): void; // la clé de l'écran est absente ou n'est plus valable
+}
+interface ReactionsGestion {
+  etat(relie: boolean): void;
+  affichages(affichages: Affichage[]): void; // à l'ouverture, puis si la liste change
+  contenu(changement: { affichage: string; contenu: Contenu }): void;
+  postes(ecrans: Record<string, number>): void; // écrans connectés, par affichage
 }
 
 // Liaison en direct avec le serveur. Elle se rétablit toute seule après une coupure.
 // Retourne de quoi la fermer.
 export function ouvrirDirect(
+  role: 'ecran',
+  reactions: ReactionsEcran,
+  cle?: string | null,
+): () => void;
+export function ouvrirDirect(role: 'gestion', reactions: ReactionsGestion): () => void;
+export function ouvrirDirect(
   role: 'ecran' | 'gestion',
-  reactions: Reactions,
+  reactions: Partial<Omit<ReactionsEcran & ReactionsGestion, 'contenu'>> & {
+    etat(relie: boolean): void;
+    contenu(donnees: never): void;
+  },
   cle?: string | null,
 ): () => void {
   let source: EventSource;
@@ -32,6 +46,7 @@ export function ouvrirDirect(
         if (suite) suite(JSON.parse((e as MessageEvent).data));
       });
     ecouter('programme', reactions.programme);
+    ecouter('affichages', reactions.affichages);
     ecouter('contenu', reactions.contenu);
     ecouter('postes', reactions.postes);
     ecouter('non-relie', reactions.nonRelie);

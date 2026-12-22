@@ -7,7 +7,7 @@ import { type Droit, SessionService } from './session.service';
 
 it.each<[string, Droit[], string[]]>([
   ['lecteur', [], ['Accueil', 'Réglages']],
-  ['éditeur', ['publier', 'ecrans'], ['Accueil', 'Affichage', 'Écrans', 'Réglages']],
+  ['éditeur', ['publier', 'ecrans'], ['Accueil', 'Affichages', 'Réglages']],
 ])('ne propose au rôle %s que ses pages', async (_, droits, pages) => {
   TestBed.configureTestingModule({
     providers: [

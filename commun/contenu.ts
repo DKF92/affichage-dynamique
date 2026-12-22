@@ -56,3 +56,10 @@ export interface Contenu {
   couleur: string; // fond de l'affiche
   zones: Zone[]; // de l'arrière vers l'avant
 }
+
+// Une entreprise a plusieurs affichages. Chacun a son contenu, son lien et ses écrans.
+export interface Affichage {
+  id: string;
+  nom: string;
+  contenu: Contenu; // ce que montrent ses écrans en ce moment
+}

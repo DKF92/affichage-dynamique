@@ -1,0 +1,75 @@
+<header class="titre-page">
+  <div>
+    <h1>Affichages</h1>
+    <p class="sous-titre">Un affichage par emplacement : vitrine, caisse, salle d'attente…</p>
+  </div>
+  <button type="button" class="bouton principal" (click)="creer()">
+    <app-icone nom="plus" />Nouvel affichage
+  </button>
+</header>
+<p class="erreur" role="alert">{{ suppression.erreur() }}</p>
+
+@if (direct.affichages(); as affichages) { @if (affichages.length) {
+<div class="grille">
+  @for (affichage of affichages; track affichage.id) {
+  <app-carte-affichage [affichage]="affichage">
+    <div class="actions">
+      <a class="bouton" [routerLink]="['/affichages', affichage.id]"> Modifier </a>
+      <button type="button" class="bouton" (click)="montrerLien(affichage)">Lien et QR code</button>
+    </div>
+    <div class="gestion">
+      <button type="button" class="bouton discret" (click)="renommer(affichage)">Renommer</button>
+      <button
+        type="button"
+        class="bouton discret icone"
+        [attr.aria-label]="'Dupliquer ' + affichage.nom"
+        title="Dupliquer"
+        (click)="dupliquer(affichage)"
+      >
+        <app-icone nom="copier" />
+      </button>
+      <button
+        type="button"
+        class="bouton discret danger icone"
+        [attr.aria-label]="'Supprimer ' + affichage.nom"
+        title="Supprimer"
+        [disabled]="suppression.enCours()"
+        (click)="supprimer(affichage)"
+      >
+        <app-icone nom="corbeille" />
+      </button>
+    </div>
+  </app-carte-affichage>
+  }
+</div>
+} @else {
+<div class="vide">
+  <p>Aucun affichage pour l'instant.</p>
+  <button type="button" class="bouton principal" (click)="creer()">Créer un affichage</button>
+</div>
+} } @if (nommage(); as n) {
+<app-fenetre [titre]="n.titre" (fermer)="nommage.set(null)">
+  <form ngNativeValidate (submit)="$event.preventDefault(); enregistrer(nom.value)">
+    <label for="nom">Nom de l'affichage</label>
+    <input
+      #nom
+      id="nom"
+      [value]="n.nom"
+      required
+      maxlength="80"
+      placeholder="Vitrine"
+      autocomplete="off"
+      autofocus
+    />
+    <p class="erreur" role="alert">{{ enregistrement.erreur() }}</p>
+    <div class="choix">
+      <button type="button" class="bouton" (click)="nommage.set(null)">Annuler</button>
+      <button type="submit" class="bouton principal" [disabled]="enregistrement.enCours()">
+        {{ n.bouton }}
+      </button>
+    </div>
+  </form>
+</app-fenetre>
+} @if (lien(); as affichage) {
+<app-lien [affichage]="affichage" (fermer)="montrerLien(null)" />
+}

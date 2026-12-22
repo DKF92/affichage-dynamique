@@ -6,7 +6,7 @@ import { ROLES } from './droits.js';
 const texte = (transformer: (texte: string) => string) =>
   Transform(({ value }) => (typeof value === 'string' ? transformer(value) : value));
 
-const Nom = (quoi: string) => (cible: object, champ: string) => {
+export const Nom = (quoi: string) => (cible: object, champ: string) => {
   texte((t) => t.replace(/\s+/g, ' ').trim())(cible, champ);
   Length(1, 80, { message: `${quoi} : de 1 à 80 caractères.` })(cible, champ);
 };

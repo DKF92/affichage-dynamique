@@ -1,5 +1,13 @@
 <header class="barre" role="toolbar" aria-label="Outils">
-  <h1>Affichage</h1>
+  <a
+    class="bouton discret icone retour"
+    routerLink="/affichages"
+    aria-label="Retour aux affichages"
+    title="Retour aux affichages"
+  >
+    <app-icone nom="precedent" />
+  </a>
+  <h1>{{ affichage()?.nom }}</h1>
   <div class="historique">
     <button
       type="button"
@@ -37,7 +45,11 @@
   </button>
 </header>
 
-@if (autreVersion()) {
+@if (introuvable()) {
+<p class="disparu" role="alert">
+  Cet affichage n'existe plus. <a routerLink="/affichages">Voir les affichages</a>
+</p>
+} @if (autreVersion()) {
 <div id="autre-version" role="alert">
   <p>Un autre poste vient de valider une affiche. La vôtre est conservée.</p>
   <button type="button" class="bouton" (click)="reprendre()">Voir l'affiche des écrans</button>

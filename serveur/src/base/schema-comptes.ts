@@ -1,14 +1,5 @@
 import { sql } from 'drizzle-orm';
-import {
-  boolean,
-  index,
-  integer,
-  pgTable,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from 'drizzle-orm/pg-core';
+import { index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 // Du moins au plus de droits. Ce que chaque rôle permet est décrit dans comptes/droits.ts.
 export type Role = 'lecteur' | 'editeur' | 'administrateur';
@@ -19,13 +10,6 @@ const date = (nom: string) => timestamp(nom, { withTimezone: true });
 export const entreprises = pgTable('entreprises', {
   id: uuid().primaryKey().defaultRandom(),
   nom: text().notNull(),
-  // Relie un écran à l'entreprise. Assez courte pour être tapée avec une télécommande.
-  cleEcran: text('cle_ecran')
-    .notNull()
-    .unique()
-    .default(sql`substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)`),
-  // Vrai seulement pour les écrans installés avant les comptes, qui n'ont pas de clé.
-  ecransSansCle: boolean('ecrans_sans_cle').notNull().default(false),
   creeLe: date('cree_le').notNull().defaultNow(),
 });
 
