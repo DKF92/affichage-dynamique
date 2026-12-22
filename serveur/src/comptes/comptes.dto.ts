@@ -15,9 +15,7 @@ const Email = () => (cible: object, champ: string) => {
   IsEmail({}, { message: 'Adresse e-mail incorrecte.' })(cible, champ);
   MaxLength(254, { message: 'Adresse e-mail incorrecte.' })(cible, champ);
 };
-const NouveauMotDePasse = () =>
-  Length(12, 128, { message: 'Mot de passe : 12 caractères au minimum.' });
-// Limite la longueur sans rien dire de plus : la règle a pu changer depuis la création du compte.
+// Aucune règle de complexité, à la demande de Fabrice pour ses essais. À revoir avant la vente.
 const MotDePasse = () => Length(1, 128, { message: 'Écrivez votre mot de passe.' });
 const Jeton = () => Length(43, 43, { message: "Ce lien n'est pas complet." });
 const RoleValide = () => IsIn(ROLES, { message: 'Rôle inconnu.' });
@@ -31,7 +29,7 @@ export class InscriptionDto {
   @Nom('Entreprise') entreprise: string;
   @Nom('Nom') nom: string;
   @Email() email: string;
-  @NouveauMotDePasse() motDePasse: string;
+  @MotDePasse() motDePasse: string;
 }
 
 export class LienDto {
@@ -39,7 +37,7 @@ export class LienDto {
 }
 
 export class ChoisirMotDePasseDto extends LienDto {
-  @NouveauMotDePasse() motDePasse: string;
+  @MotDePasse() motDePasse: string;
 }
 
 export class ModifierCompteDto {
@@ -51,7 +49,7 @@ export class ModifierCompteDto {
 
 export class ChangerMotDePasseDto {
   @MotDePasse() actuel: string;
-  @NouveauMotDePasse() nouveau: string;
+  @MotDePasse() nouveau: string;
 }
 
 export class InviterDto {

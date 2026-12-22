@@ -39,18 +39,5 @@ export async function verifier(motDePasse: string, empreinte: string | null | un
   return timingSafeEqual(calculee, Buffer.from(cle, 'base64')) && Boolean(empreinte);
 }
 
-const FRAGMENTS = /mot ?de ?passe|password|azerty|qwerty|bonjour|admin|0?123456789?|(.)\1{2,}/gi;
-
-// Retourne ce qui ne va pas, ou null. La longueur est déjà vérifiée par les DTO.
-export function motDePasseFaible(motDePasse: string, email: string): string | null {
-  const debut = email.split('@')[0].toLowerCase();
-  let reste = motDePasse.toLowerCase();
-  if (debut.length >= 3) reste = reste.replaceAll(debut, '');
-  reste = reste.replace(FRAGMENTS, '');
-  return reste.length < 8
-    ? 'Ce mot de passe est trop facile à deviner. Essayez une phrase de quelques mots.'
-    : null;
-}
-
 export const nouveauJeton = () => randomBytes(32).toString('base64url');
 export const empreinteJeton = (jeton: string) => createHash('sha256').update(jeton).digest('hex');

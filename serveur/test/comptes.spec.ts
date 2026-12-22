@@ -316,13 +316,13 @@ describe('Connexion', () => {
     expect(statut).toBe(413);
   });
 
-  it.each(['trop court', 'motdepasse123', 'azertyazerty', 'aaaaaaaaaaaaaaa'])(
-    'refuse un mot de passe facile : %s',
-    async (nouveau) => {
-      const { statut } = await fleuriste.post('compte/mot-de-passe', { actuel: MDP, nouveau });
-      expect(statut).toBe(400);
-    },
-  );
+  it('accepte un mot de passe court, mais pas vide', async () => {
+    const changer = async (actuel: string, nouveau: string) =>
+      (await fleuriste.post('compte/mot-de-passe', { actuel, nouveau })).statut;
+    expect(await changer(MDP, '')).toBe(400);
+    expect(await changer(MDP, 'a')).toBe(204);
+    expect(await changer('a', MDP)).toBe(204);
+  });
 
   it('ne garde aucun secret lisible dans les réponses', async () => {
     const { corps } = await boulangerie.get('equipe');
