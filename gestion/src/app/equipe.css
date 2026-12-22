@@ -4,7 +4,8 @@ ul {
   list-style: none;
 }
 .lien {
-  border-color: var(--marque-vive);
+  background: var(--marque-pale);
+  border-color: transparent;
 }
 .lien app-copier {
   max-width: 640px;
@@ -12,43 +13,54 @@ ul {
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 .lien .actions {
-  margin-top: 12px;
+  gap: 10px;
+  margin-top: 14px;
 }
 .membres {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   background: var(--surface);
   border: 1px solid var(--trait);
   border-radius: var(--rayon);
+  box-shadow: var(--ombre);
 }
 .membres li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px 330px;
-  gap: 4px 16px;
+  grid-template-columns: 44px minmax(0, 1fr) 176px 320px;
+  gap: 8px 16px;
   align-items: center;
-  padding: 14px 20px;
+  padding: 16px 20px;
 }
 .membres li + li {
   border-top: 1px solid var(--trait);
 }
+.rond {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--marque);
+  background: var(--marque-pale);
+  border-radius: 50%;
+  font-weight: 700;
+}
 .qui {
   display: grid;
+  justify-items: start;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.qui span,
-.vous,
-time {
+.qui span:not(.etiquette) {
   color: var(--encre-douce);
+  font-size: 14px;
+}
+.qui .etiquette {
+  margin-top: 6px;
 }
 .vous {
-  grid-column: 2 / -1;
-}
-.attente {
-  grid-column: 1 / -1;
-  color: #8a5200;
-  font-weight: 600;
+  grid-column: 3 / -1;
 }
 .membres .actions {
   justify-content: flex-end;
@@ -57,56 +69,104 @@ time {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 20px;
-  max-width: 720px;
+  margin-top: 16px;
 }
 fieldset,
 .invitation .erreur {
   grid-column: 1 / -1;
 }
+.invitation .bouton {
+  justify-self: start;
+}
+/* Les rôles, en cartes à choisir */
 fieldset {
-  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
   padding: 0;
   border: 0;
 }
 legend {
+  margin-bottom: 8px;
   padding: 0;
+  font-size: 14px;
   font-weight: 600;
 }
 .role {
   display: flex;
-  gap: 10px;
-  align-items: center;
-  min-height: 40px;
+  gap: 12px;
   margin: 0;
+  padding: 14px;
+  color: var(--encre-douce);
+  border: 1px solid var(--trait);
+  border-radius: 12px;
   font-weight: 400;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.role:hover {
+  border-color: var(--trait-champ);
+}
+.role:has(:checked) {
+  background: var(--marque-pale);
+  border-color: var(--marque);
+}
+.role strong {
+  display: block;
+  color: var(--encre);
+  font-size: 15px;
 }
 .journal {
-  max-width: 720px;
+  margin-top: 8px;
+  font-size: 15px;
 }
 .journal li {
   display: grid;
   grid-template-columns: 150px 1fr;
-  padding: 8px 0;
+  gap: 0 12px;
+  padding: 11px 0;
 }
 .journal li + li {
   border-top: 1px solid var(--trait);
 }
-@media (max-width: 1100px) {
+time {
+  color: var(--encre-douce);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1200px) {
   .membres li {
-    grid-template-columns: minmax(0, 1fr) 180px;
+    grid-template-columns: 44px minmax(0, 1fr) 176px;
   }
   .membres .actions {
-    grid-column: 1 / -1;
+    grid-column: 2 / -1;
     justify-content: flex-start;
+    margin-left: -18px;
   }
 }
-@media (max-width: 560px) {
-  .membres li,
+@media (max-width: 760px) {
+  .membres li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding: 16px;
+  }
+  .membres .actions {
+    margin-left: -12px;
+  }
+  .membres .bouton {
+    padding: 8px 12px;
+  }
+  .membres select,
+  .vous {
+    grid-column: 2;
+  }
   .invitation,
-  .journal li {
+  fieldset {
     grid-template-columns: minmax(0, 1fr);
   }
-  .vous {
-    grid-column: 1;
+  .invitation .bouton {
+    justify-self: stretch;
+  }
+  .journal li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

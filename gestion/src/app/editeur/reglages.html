@@ -1,14 +1,30 @@
-@let z = zone(); @if (z.type === 'forme') {
+@let z = zone();
+<div class="actions">
+  <button type="button" (click)="action.emit('avancer')"><app-icone nom="avancer" />Avancer</button>
+  <button type="button" (click)="action.emit('reculer')"><app-icone nom="reculer" />Reculer</button>
+  <button type="button" (click)="action.emit('dupliquer')">
+    <app-icone nom="copier" />Dupliquer
+  </button>
+  <button type="button" class="danger" (click)="action.emit('supprimer')">
+    <app-icone nom="corbeille" />Supprimer
+  </button>
+</div>
+
+@if (z.type === 'forme') {
 <fieldset>
   <legend>Mettre dans cette zone</legend>
-  <div class="rangee">
-    <button type="button" (click)="action.emit('en-texte')">Un texte</button>
-    <button type="button" (click)="action.emit('en-image')">Une image</button>
+  <div class="paire">
+    <button type="button" (click)="action.emit('en-texte')">
+      <app-icone nom="texte" />Un texte
+    </button>
+    <button type="button" (click)="action.emit('en-image')">
+      <app-icone nom="image" />Une image
+    </button>
   </div>
 </fieldset>
 <fieldset>
   <legend>Forme</legend>
-  <div class="rangee">
+  <div class="segments">
     <button
       type="button"
       [attr.aria-pressed]="z.forme === 'rectangle'"
@@ -25,7 +41,7 @@
     </button>
   </div>
 </fieldset>
-<label>
+<label class="ligne">
   Couleur
   <input
     #couleur
@@ -45,59 +61,82 @@
     (input)="changer({ texte: texte.value }, 'texte')"
   ></textarea>
 </label>
-<label>
-  Style d'écriture
-  <select #police (change)="changer({ police: $any(police.value) })">
+<fieldset>
+  <legend>Style d'écriture</legend>
+  <div class="polices">
     @for (choix of polices; track choix[0]) {
-    <option [value]="choix[0]" [selected]="choix[0] === z.police">{{ choix[1] }}</option>
+    <button
+      type="button"
+      [attr.data-police]="choix[0]"
+      [attr.aria-pressed]="choix[0] === z.police"
+      (click)="changer({ police: choix[0] })"
+    >
+      {{ choix[1] }}
+    </button>
     }
-  </select>
-</label>
-<div class="rangee">
-  <button
-    type="button"
-    aria-label="Gras"
-    title="Gras"
-    [attr.aria-pressed]="z.gras"
-    (click)="changer({ gras: !z.gras })"
-  >
-    <b>G</b>
-  </button>
-  <button
-    type="button"
-    aria-label="Italique"
-    title="Italique"
-    [attr.aria-pressed]="z.italique"
-    (click)="changer({ italique: !z.italique })"
-  >
-    <em>I</em>
-  </button>
-  @for (cote of ['gauche', 'centre', 'droite']; track cote) {
-  <button
-    type="button"
-    [attr.aria-label]="'Aligner : ' + cote"
-    [title]="'Aligner : ' + cote"
-    [attr.aria-pressed]="z.alignement === cote"
-    (click)="changer({ alignement: $any(cote) })"
-  >
-    <span class="lignes" [class]="cote"><i></i><i></i><i></i></span>
-  </button>
-  }
+  </div>
+</fieldset>
+<div class="paire">
+  <div class="segments">
+    <button
+      type="button"
+      aria-label="Gras"
+      title="Gras"
+      [attr.aria-pressed]="z.gras"
+      (click)="changer({ gras: !z.gras })"
+    >
+      <b>G</b>
+    </button>
+    <button
+      type="button"
+      aria-label="Italique"
+      title="Italique"
+      [attr.aria-pressed]="z.italique"
+      (click)="changer({ italique: !z.italique })"
+    >
+      <em>I</em>
+    </button>
+  </div>
+  <div class="segments">
+    @for (cote of ['gauche', 'centre', 'droite']; track cote) {
+    <button
+      type="button"
+      [attr.aria-label]="'Aligner : ' + cote"
+      [title]="'Aligner : ' + cote"
+      [attr.aria-pressed]="z.alignement === cote"
+      (click)="changer({ alignement: $any(cote) })"
+    >
+      <span class="lignes" [class]="cote"><i></i><i></i><i></i></span>
+    </button>
+    }
+  </div>
 </div>
-<label>
-  Place dans la zone
-  <select #vertical (change)="changer({ vertical: $any(vertical.value) })">
-    <option value="haut" [selected]="z.vertical === 'haut'">En haut</option>
-    <option value="milieu" [selected]="z.vertical === 'milieu'">Au milieu</option>
-    <option value="bas" [selected]="z.vertical === 'bas'">En bas</option>
-  </select>
-</label>
-<label class="case">
-  <input #auto type="checkbox" [checked]="!z.tailles" (change)="basculerTaille(z, auto.checked)" />
+<fieldset>
+  <legend>Place dans la zone</legend>
+  <div class="segments">
+    @for (choix of hauteurs; track choix[0]) {
+    <button
+      type="button"
+      [attr.aria-pressed]="z.vertical === choix[0]"
+      (click)="changer({ vertical: choix[0] })"
+    >
+      {{ choix[1] }}
+    </button>
+    }
+  </div>
+</fieldset>
+<label class="ligne">
   Le texte remplit sa zone
+  <input
+    #auto
+    type="checkbox"
+    class="bascule"
+    [checked]="!z.tailles"
+    (change)="basculerTaille(z, auto.checked)"
+  />
 </label>
 @if (z.tailles; as tailles) {
-<label>
+<label class="ligne">
   Taille en {{ format() }}
   <input
     #taille
@@ -112,7 +151,7 @@
 @if (tailleReelle() && tailleReelle() < tailles[format()]) {
 <p class="note">La zone est trop petite pour cette taille : le texte est réduit pour y tenir.</p>
 } }
-<label>
+<label class="ligne">
   Couleur du texte
   <input
     #encre
@@ -121,22 +160,25 @@
     (input)="changer({ couleur: encre.value }, 'couleur')"
   />
 </label>
-<label class="case">
+<label class="ligne">
+  Fond derrière le texte
   <input
     #avecFond
     type="checkbox"
+    class="bascule"
     [checked]="z.fond !== null"
     (change)="basculerFond(z, avecFond.checked)"
   />
-  Fond derrière le texte
 </label>
 @if (z.fond) {
-<label>
+<label class="ligne">
   Couleur du fond
   <input #fond type="color" [value]="z.fond" (input)="changer({ fond: fond.value }, 'fond')" />
 </label>
 } } @else {
-<button type="button" (click)="action.emit('en-image')">Remplacer l'image</button>
+<button type="button" (click)="action.emit('en-image')">
+  <app-icone nom="image" />Remplacer l'image
+</button>
 <label>
   Dans sa zone
   <select #ajustement (change)="changer({ ajustement: $any(ajustement.value) })">
@@ -151,8 +193,9 @@
 </label>
 }
 
+<hr />
 <label>
-  Opacité
+  <span class="valeur">Opacité <output>{{ z.opacite }} %</output></span>
   <input
     #opacite
     type="range"
@@ -165,7 +208,7 @@
 </label>
 @if (z.type !== 'forme' || z.forme === 'rectangle') {
 <label>
-  Coins arrondis
+  <span class="valeur">Coins arrondis <output>{{ z.arrondi }}</output></span>
   <input
     #arrondi
     type="range"
@@ -179,23 +222,18 @@
 }
 
 <fieldset>
-  <legend>Position en {{ format() }}</legend>
-  <div class="rangee">
-    <button type="button" (click)="action.emit('centrer-x')">Centrer en largeur</button>
-    <button type="button" (click)="action.emit('centrer-y')">Centrer en hauteur</button>
+  <legend>Centrer en {{ format() }}</legend>
+  <div class="paire">
+    <button type="button" (click)="action.emit('centrer-x')">
+      <app-icone nom="centrer-x" />En largeur
+    </button>
+    <button type="button" (click)="action.emit('centrer-y')">
+      <app-icone nom="centrer-y" />En hauteur
+    </button>
   </div>
 </fieldset>
-<fieldset>
-  <legend>Ordre</legend>
-  <div class="rangee">
-    <button type="button" (click)="action.emit('avancer')">Avancer</button>
-    <button type="button" (click)="action.emit('reculer')">Reculer</button>
-  </div>
-  @if (z.type !== 'texte') {
-  <button type="button" class="large" (click)="action.emit('fond')">Mettre en fond d'écran</button>
-  }
-</fieldset>
-<div class="rangee">
-  <button type="button" (click)="action.emit('dupliquer')">Dupliquer</button>
-  <button type="button" class="danger" (click)="action.emit('supprimer')">Supprimer</button>
-</div>
+@if (z.type !== 'texte') {
+<button type="button" (click)="action.emit('fond')">
+  <app-icone nom="fond" />Mettre en fond d'écran
+</button>
+}

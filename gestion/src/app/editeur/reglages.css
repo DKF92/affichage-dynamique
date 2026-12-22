@@ -1,126 +1,180 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 label,
 legend {
-  display: block;
   margin: 0;
   padding: 0;
   font-size: 14px;
   font-weight: 600;
 }
 fieldset {
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 legend {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+}
+hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--trait);
 }
 textarea,
-select,
-input[type='number'],
-input[type='color'],
-input[type='range'] {
+select {
   display: block;
-  width: 100%;
-  margin: 6px 0 0;
-  font: inherit;
+  margin-top: 8px;
   font-weight: 400;
 }
-textarea,
-select,
-input[type='number'] {
-  padding: 9px 10px;
-  color: inherit;
-  background: var(--surface, #fff);
-  border: 1px solid var(--trait, #dbe1da);
-  border-radius: 8px;
-}
-textarea {
-  resize: vertical;
-}
-input[type='color'] {
-  height: 38px;
-  min-height: 0;
-  padding: 3px;
-  background: var(--surface, #fff);
-  border: 1px solid var(--trait, #dbe1da);
-  border-radius: 8px;
-  cursor: pointer;
-}
 input[type='range'] {
-  min-height: 24px;
-  padding: 0;
-  border: 0;
+  display: block;
+  margin-top: 4px;
 }
-input[type='range'],
-input[type='checkbox'] {
-  accent-color: var(--marque, #14532d);
-}
-.case {
+button {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-weight: 400;
-}
-.case input {
-  width: 18px;
-  height: 18px;
-  min-height: 0;
-  margin: 0;
-}
-.rangee {
-  display: flex;
-  gap: 6px;
-}
-.rangee > button {
-  flex: 1;
-}
-.large {
-  width: 100%;
-  margin-top: 6px;
-}
-button {
-  min-height: 38px;
-  padding: 6px 8px;
-  font: inherit;
+  justify-content: center;
+  min-height: 42px;
+  padding: 6px 10px;
+  color: var(--encre);
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: 10px;
   font-size: 14px;
-  color: inherit;
-  background: var(--surface, #fff);
-  border: 1px solid var(--trait, #dbe1da);
-  border-radius: 8px;
-  cursor: pointer;
+  font-weight: 550;
+  transition: background 0.15s;
 }
 button:hover {
-  background: var(--fond, #f3f5f1);
+  background: var(--creux);
 }
-button[aria-pressed='true'] {
-  color: #fff;
-  background: var(--marque, #14532d);
-  border-color: var(--marque, #14532d);
+button.danger {
+  color: var(--danger);
 }
-.danger {
-  color: var(--danger, #b42318);
+button.danger:hover {
+  background: var(--danger-pale);
+}
+
+/* Actions rapides, en tête du panneau */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 0 -8px;
+}
+.actions button {
+  flex-direction: column;
+  gap: 5px;
+  min-height: 58px;
+  padding: 4px 0;
+  border-color: transparent;
+  font-size: 12px;
+}
+.paire {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Un choix parmi plusieurs */
+.segments {
+  display: flex;
+  padding: 3px;
+  background: var(--creux);
+  border-radius: 12px;
+}
+.segments button {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 4px;
+  color: var(--encre-douce);
+  background: none;
+  border: 0;
+}
+.segments button:hover {
+  color: var(--encre);
+}
+.segments button[aria-pressed='true'] {
+  color: var(--marque);
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgb(17 22 43 / 16%);
+}
+
+/* Chaque style est écrit dans sa police */
+.polices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.polices button {
+  min-height: 48px;
+  font-size: 17px;
+  font-weight: 400;
+}
+.polices button[aria-pressed='true'] {
+  color: var(--marque);
+  background: var(--marque-pale);
+  border-color: var(--marque);
+}
+[data-police='montserrat'] {
+  font-family: 'Affiche Montserrat';
+}
+[data-police='inter'] {
+  font-family: 'Affiche Inter';
+}
+[data-police='oswald'] {
+  font-family: 'Affiche Oswald';
+}
+[data-police='playfair'] {
+  font-family: 'Affiche Playfair';
+}
+[data-police='pacifico'] {
+  font-family: 'Affiche Pacifico';
+}
+
+/* Un nom à gauche, son réglage à droite */
+.ligne,
+.valeur {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.ligne {
+  min-height: 34px;
+  cursor: pointer;
+}
+.ligne input[type='number'] {
+  width: 96px;
+  font-weight: 400;
+}
+output {
+  color: var(--encre-douce);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .note {
   margin: 0;
+  color: var(--attention);
   font-size: 13px;
-  color: #b45309;
 }
 .lignes {
   display: flex;
   flex-direction: column;
   gap: 3px;
   width: 16px;
-  margin: auto;
 }
 .lignes i {
   width: 100%;
   height: 2px;
   background: currentColor;
+  border-radius: 1px;
 }
 .lignes i:nth-child(2) {
   width: 60%;

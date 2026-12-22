@@ -21,6 +21,7 @@ import {
 } from '../../../../commun/contenu';
 import { ContenuService } from '../contenu.service';
 import { DirectService } from '../direct.service';
+import { Icone } from '../icone';
 import { preparerImage } from './preparer-image';
 import { Brouillon } from './brouillon';
 import { deplacer } from './geometrie';
@@ -42,7 +43,7 @@ const ZONES_MAX = 50;
 // L'éditeur : composer une affiche avec des zones, puis « Valider » pour l'envoyer aux écrans.
 @Component({
   selector: 'app-editeur',
-  imports: [Scene, Reglages, RouterLink],
+  imports: [Scene, Reglages, Icone, RouterLink],
   providers: [Brouillon],
   templateUrl: './editeur.html',
   styleUrl: './editeur.css',

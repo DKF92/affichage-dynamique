@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
+import { Logo } from '../logo';
 
 // Mise en page des pages ouvertes sans être connecté : le formulaire, à côté d'une vitrine.
 @Component({
   selector: 'app-porte',
+  imports: [Logo],
   template: `
     <main>
-      <p class="marque">
-        <img src="icone-192.png" alt="" width="36" height="36" />Affichage dynamique
-      </p>
+      <app-logo />
       <ng-content />
     </main>
     <div class="vitrine" aria-hidden="true">

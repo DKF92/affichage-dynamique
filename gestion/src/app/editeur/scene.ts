@@ -25,6 +25,7 @@ import {
   tourner,
   tracer,
 } from './geometrie';
+import { Icone } from '../icone';
 import { nommer } from './zones';
 
 const SANS_REPERE: Reperes = { x: [], y: [] };
@@ -55,6 +56,7 @@ let numeroGeste = 0;
 // au-dessus, des zones invisibles reçoivent la souris ou le doigt.
 @Component({
   selector: 'app-scene',
+  imports: [Icone],
   host: { '[class]': 'format()', '[class.active]': 'active()' },
   templateUrl: './scene.html',
   styleUrl: './scene.css',
