@@ -31,6 +31,10 @@ Node.js, acceptez pour les **réseaux privés**.
 Sur l'écran, bougez la souris ou touchez l'image pour voir les boutons **Plein écran** et
 **Tourner l'image** (utile pour une télévision fixée en portrait).
 
+Si le serveur s'arrête, l'écran garde sa dernière affiche (un point orange apparaît en bas à droite), puis
+se met à jour seul au retour du serveur. Si l'application a été mise à jour entre-temps, il recharge sa
+page une fois ; le plein écran demandé avec le bouton est alors à remettre.
+
 Les écrans installés avant les comptes, ouverts sur `/ecran` sans clé, continuent de fonctionner. Ils
 s'arrêtent seulement si un administrateur clique sur **Changer la clé** dans la page **Écrans**.
 

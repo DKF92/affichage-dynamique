@@ -1,9 +1,12 @@
 import type { Contenu } from './contenu';
 
+const SILENCE_MAX = 15000; // le serveur donne un signal toutes les 5 secondes
+
 interface Reactions {
   contenu(contenu: Contenu): void;
   postes?(nombre: { ecrans: number }): void;
   etat(relie: boolean): void;
+  programme?(programme: { numero: string }): void; // page écran installée sur le serveur
   nonRelie?(): void; // la clé de l'écran est absente ou n'est plus valable
 }
 
@@ -28,6 +31,7 @@ export function ouvrirDirect(
         dernierSignal = Date.now();
         if (suite) suite(JSON.parse((e as MessageEvent).data));
       });
+    ecouter('programme', reactions.programme);
     ecouter('contenu', reactions.contenu);
     ecouter('postes', reactions.postes);
     ecouter('non-relie', reactions.nonRelie);
@@ -38,13 +42,15 @@ export function ouvrirDirect(
 
   connecter();
   const minuterie = setInterval(() => {
-    const silencieuse = Date.now() - dernierSignal > 40000;
+    const silencieuse = Date.now() - dernierSignal > SILENCE_MAX;
     if (source.readyState === EventSource.CLOSED || silencieuse) {
       reactions.etat(false);
       connecter();
     }
-  }, 5000);
+  }, 2000);
+  window.addEventListener('online', connecter); // le Wi-Fi vient de revenir
   return () => {
+    window.removeEventListener('online', connecter);
     clearInterval(minuterie);
     source.close();
   };

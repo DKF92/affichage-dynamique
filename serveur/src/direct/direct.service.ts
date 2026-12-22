@@ -8,7 +8,7 @@ export interface Poste {
   session?: string;
 }
 
-const INTERVALLE_SIGNAL = 15_000;
+const INTERVALLE_SIGNAL = 5_000;
 
 // Garde la liste des postes connectés et leur envoie les nouveautés de leur entreprise.
 @Injectable()
