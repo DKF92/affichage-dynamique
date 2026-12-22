@@ -1,5 +1,24 @@
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
 @import '../../commun/affiche.css';
 
+/* Charte graphique : à utiliser dans toutes les pages */
+:root {
+  --fond: #f3f5f1;
+  --surface: #fff;
+  --encre: #15211a;
+  --encre-douce: #55635a;
+  --trait: #dbe1da;
+  --trait-champ: #87938a;
+  --nuit: #0f2e1c;
+  --marque: #14532d;
+  --marque-vive: #1f7a44;
+  --accent: #ffcf3f;
+  --danger: #b42318;
+  --rayon: 10px;
+  --police-titre: 'Bricolage Grotesque Variable', 'Segoe UI', sans-serif;
+  --police-texte: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+}
 * {
   box-sizing: border-box;
 }
@@ -8,52 +27,169 @@
 }
 body {
   margin: 0;
-  font-family: 'Segoe UI', system-ui, Roboto, Arial, sans-serif;
-}
-
-/* Gestion */
-body {
-  background: #f5f6f4;
-  color: #1c211d;
+  color: var(--encre);
+  background: var(--fond);
+  font-family: var(--police-texte);
   line-height: 1.5;
 }
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 16px 24px;
-  background: #fff;
-  border-bottom: 1px solid #d9ddd8;
+h1,
+h2 {
+  font-family: var(--police-titre);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 h1 {
-  margin: 0;
-  font-size: 22px;
+  margin: 0 0 24px;
+  font-size: 32px;
+  letter-spacing: -0.02em;
 }
 h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
+  margin: 0 0 12px;
+  font-size: 20px;
 }
-#etat {
-  margin: 0;
-  color: #14532d;
-  font-weight: 600;
+p {
+  margin: 0 0 16px;
 }
-#etat.coupe {
-  color: #b45309;
-}
-main {
-  max-width: 1500px;
-  margin: 0 auto;
-  padding: 24px;
+a {
+  color: var(--marque-vive);
 }
 :focus-visible {
   outline: 3px solid #2563eb;
   outline-offset: 2px;
 }
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  color: inherit;
+  font: inherit; /* au moins 16px : sinon l'iPhone agrandit la page */
+  background: var(--surface);
+  border: 1px solid var(--trait-champ);
+  border-radius: 8px;
+}
+input[readonly] {
+  background: var(--fond);
+}
+input[type='radio'],
+input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--marque);
+}
+textarea {
+  resize: vertical;
+}
+small {
+  display: block;
+  margin-top: 4px;
+  color: var(--encre-douce);
+  font-size: 14px;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  color: var(--encre);
+  background: var(--surface);
+  border: 1px solid var(--trait-champ);
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.bouton:hover {
+  background: var(--fond);
+}
+.bouton.principal {
+  color: #fff;
+  background: var(--marque);
+  border-color: var(--marque);
+}
+.bouton.principal:hover {
+  background: var(--marque-vive);
+}
+.bouton.danger {
+  color: var(--danger);
+  border-color: currentColor;
+}
+.bouton.danger:hover {
+  background: #fdf0ee;
+}
+.bouton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.bouton.large {
+  width: 100%;
+  min-height: 48px;
+}
+
+.carte {
+  margin-bottom: 24px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+}
+.carte > :last-child,
+.carte > form > :last-child {
+  margin-bottom: 0;
+}
+.titre-page,
+.rangee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+}
+.titre-page {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.titre-page h1 {
+  margin: 0;
+}
+.aide {
+  margin: 20px 0 0;
+  color: var(--encre-douce);
+}
+/* Le message n'occupe aucune place tant qu'il est vide, mais reste annoncé à voix haute */
+.erreur,
+.succes {
+  margin: 12px 0;
+  font-weight: 600;
+}
+.erreur {
+  color: var(--danger);
+}
+.succes {
+  color: var(--marque-vive);
+}
+.erreur:empty,
+.succes:empty {
+  margin: 0;
+}
 @media (max-width: 760px) {
-  main {
-    padding: 12px;
+  h1 {
+    font-size: 27px;
+  }
+  .carte {
+    padding: 18px 16px;
   }
 }

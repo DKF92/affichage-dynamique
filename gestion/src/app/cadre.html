@@ -1,0 +1,28 @@
+<aside>
+  <p class="marque"><img src="icone-192.png" alt="" width="32" height="32" />Affichage dynamique</p>
+  <nav aria-label="Menu principal">
+    @for (page of menu(); track page.chemin) {
+    <a
+      [routerLink]="page.chemin"
+      routerLinkActive="actif"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <app-icone [nom]="page.icone" />{{ page.nom }}
+    </a>
+    }
+  </nav>
+  @if (session.moi(); as moi) {
+  <div class="personne">
+    <strong>{{ moi.entreprise }}</strong>
+    <span>{{ moi.nom }}</span>
+    <button type="button" (click)="session.deconnecter()">Se déconnecter</button>
+  </div>
+  }
+</aside>
+<main>
+  @if (!direct.relie()) {
+  <p class="coupure" role="status">Liaison coupée, nouvelle tentative…</p>
+  }
+  <router-outlet />
+</main>

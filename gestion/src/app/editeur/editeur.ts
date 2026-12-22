@@ -19,7 +19,7 @@ import {
 } from '../../../../commun/contenu';
 import { ContenuService } from '../contenu.service';
 import { DirectService } from '../direct.service';
-import { preparerImage } from '../preparer-image';
+import { preparerImage } from './preparer-image';
 import { Brouillon } from './brouillon';
 import { deplacer } from './geometrie';
 import { type Action, Reglages } from './reglages';
@@ -41,6 +41,7 @@ const ZONES_MAX = 50;
 @Component({
   selector: 'app-editeur',
   imports: [Scene, Reglages],
+  providers: [Brouillon],
   templateUrl: './editeur.html',
   styleUrl: './editeur.css',
   host: {
@@ -56,6 +57,7 @@ export class Editeur {
   protected readonly formats = FORMATS;
   protected readonly nommer = nommer;
   protected readonly saisie = this.brouillon.saisie;
+  readonly modifie = this.brouillon.modifie; // lu par la route avant de quitter la page
   protected readonly selection = signal<string | null>(null);
   protected readonly formatActif = signal<Format>('paysage');
   protected readonly dessiner = signal(false);
@@ -325,7 +327,7 @@ export class Editeur {
 
   private expliquer(erreur: unknown): string {
     if (erreur instanceof HttpErrorResponse) {
-      if (erreur.status === 400) return erreur.error.message;
+      if ([400, 401, 403].includes(erreur.status)) return erreur.error.message;
       if (erreur.status === 413) return 'Image trop lourde.';
       if (erreur.status === 500) return "L'enregistrement n'a pas fonctionné.";
     }

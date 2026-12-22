@@ -13,8 +13,8 @@ const empreinte = ({ couleur, zones }: Saisie) =>
       : valeur,
   );
 
-// L'affiche en cours de préparation et son historique. Elle survit à un changement de page.
-@Injectable({ providedIn: 'root' })
+// L'affiche en cours de préparation et son historique.
+@Injectable()
 export class Brouillon {
   private readonly etat = signal<Saisie>({ couleur: '#14532d', zones: [] });
   private readonly passe = signal<Saisie[]>([]);
