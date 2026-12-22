@@ -64,7 +64,9 @@
 }
 .zone-texte .texte {
   width: 100%;
-  padding: 0.1em 0.25em;
+  /* Une bordure et non un padding : le navigateur signale alors un texte qui y déborde. */
+  border: solid transparent;
+  border-width: 0.1em 0.25em;
   line-height: 1.2;
   white-space: pre-wrap;
 }
