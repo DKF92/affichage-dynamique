@@ -3,20 +3,18 @@ import { join } from 'node:path';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
 
-export const ADRESSE_ANGULAR = 'http://localhost:4200';
-
 // Pendant le développement, la page de saisie est servie par Angular et non par ce serveur.
 // À appeler avant configurer(), pour passer devant une page construite plus tôt.
 export function guiderAccueil(
   app: NestExpressApplication,
-  options: { developpement: boolean; gestion: string },
+  options: { adresseAngular?: string; gestion: string },
 ) {
-  const { developpement, gestion } = options;
-  if (!developpement && existsSync(join(gestion, 'index.html'))) return;
+  const { adresseAngular, gestion } = options;
+  if (!adresseAngular && existsSync(join(gestion, 'index.html'))) return;
 
   app.use((req: Request, res: Response, suite: () => void) => {
     if (req.method !== 'GET' || req.path !== '/') return suite();
-    if (developpement) return res.redirect(ADRESSE_ANGULAR);
+    if (adresseAngular) return res.redirect(adresseAngular);
     res
       .status(503)
       .type('text/plain')

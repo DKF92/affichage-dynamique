@@ -11,7 +11,7 @@
   "scripts": {
     "build": "npm run build --workspaces",
     "start": "npm start --workspace serveur",
-    "dev": "concurrently -n serveur,gestion,ecran -c green,blue,magenta \"npm run dev -w serveur\" \"npm run dev -w gestion\" \"npm run dev -w ecran\"",
+    "dev": "node outils/developper.mjs",
     "test": "npm test --workspaces --if-present",
     "format": "prettier --write ."
   },

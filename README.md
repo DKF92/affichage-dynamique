@@ -45,7 +45,8 @@ npm install
 npm run dev
 ```
 
-La page de saisie s'ouvre sur <http://localhost:4200>. `npm install` n'est à refaire que si les
+La page de saisie s'ouvre sur <http://localhost:4200>. Si ce port est occupé, par exemple par un autre
+projet Angular, elle prend le suivant (4201…) et le terminal l'indique. `npm install` n'est à refaire que si les
 bibliothèques changent. À chaque fichier enregistré, le programme concerné se recharge. Pour la page
 écran, actualisez le navigateur. `Ctrl + C` arrête tout.
 

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import { ADRESSE_ANGULAR, guiderAccueil } from '../src/accueil.js';
+import { guiderAccueil } from '../src/accueil.js';
 import { AppModule } from '../src/app.module.js';
 import { configurer } from '../src/configurer.js';
 
@@ -122,16 +122,16 @@ it('conserve le contenu après un redémarrage', async () => {
 }, 60_000);
 
 it.each([
-  { developpement: true, statut: 302, adresse: ADRESSE_ANGULAR },
-  { developpement: false, statut: 503, adresse: null },
+  { adresseAngular: 'http://localhost:4201', statut: 302 },
+  { adresseAngular: undefined, statut: 503 },
 ])('guide vers la bonne page quand la page de saisie manque : %j', async (cas) => {
   const module = await Test.createTestingModule({}).compile();
   const vide = module.createNestApplication<NestExpressApplication>();
-  guiderAccueil(vide, { developpement: cas.developpement, gestion: '/dossier-absent' });
+  guiderAccueil(vide, { adresseAngular: cas.adresseAngular, gestion: '/dossier-absent' });
   await vide.listen(0, '127.0.0.1');
   const { port } = vide.getHttpServer().address() as AddressInfo;
   const reponse = await fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' });
   expect(reponse.status).toBe(cas.statut);
-  expect(reponse.headers.get('location')).toBe(cas.adresse);
+  expect(reponse.headers.get('location')).toBe(cas.adresseAngular ?? null);
   await vide.close();
 });
