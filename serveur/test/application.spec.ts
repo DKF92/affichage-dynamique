@@ -130,7 +130,10 @@ it("refuse un envoi qui n'est pas du JSON", async () => {
 it.each(['/package.json', '/donnees/base/PG_VERSION', '/images/..%2fbase%2fPG_VERSION'])(
   'ne donne pas accès aux fichiers du serveur : %s',
   async (chemin) => {
-    expect((await fetch(base + chemin)).status).toBeGreaterThanOrEqual(400);
+    const reponse = await fetch(base + chemin);
+    // Une adresse inconnue peut donner la page de gestion, jamais le fichier demandé.
+    if (reponse.ok) expect(await reponse.text()).toContain('<app-root>');
+    else expect(reponse.status).toBeGreaterThanOrEqual(400);
   },
 );
 
