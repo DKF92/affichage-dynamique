@@ -22,21 +22,29 @@ let base: string;
 
 async function lancer() {
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  app = module.createNestApplication<NestExpressApplication>({ forceCloseConnections: true });
+  app = module.createNestApplication<NestExpressApplication>({
+    forceCloseConnections: true,
+    bodyParser: false,
+  });
   configurer(app);
   await app.listen(0, '127.0.0.1');
   base = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}`;
 }
 
+let cookie: string;
+let cle: string;
+
 const valider = (corps: unknown, type = 'application/json') =>
   fetch(`${base}/api/contenu`, {
     method: 'POST',
-    headers: { 'Content-Type': type },
+    headers: { 'Content-Type': type, Cookie: cookie },
     body: JSON.stringify(corps),
   });
 
 async function* ecouter(role: string) {
-  const reponse = await fetch(`${base}/api/direct?role=${role}`);
+  const reponse = await fetch(`${base}/api/direct?role=${role}&cle=${cle}`, {
+    headers: { Cookie: cookie },
+  });
   let texte = '';
   for await (const morceau of reponse.body!.pipeThrough(new TextDecoderStream())) {
     texte += morceau;
@@ -60,6 +68,18 @@ async function prochainContenu(flux: ReturnType<typeof ecouter>) {
 beforeAll(async () => {
   process.env.DOSSIER_DONNEES = mkdtempSync(join(tmpdir(), 'affichage-'));
   await lancer();
+  const reponse = await fetch(`${base}/api/inscription`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      entreprise: 'Boulangerie',
+      nom: 'Ana',
+      email: 'ana@exemple.fr',
+      motDePasse: 'trois petits pains',
+    }),
+  });
+  cookie = reponse.headers.get('set-cookie')!.split(';')[0];
+  cle = (await (await fetch(`${base}/api/ecrans`, { headers: { Cookie: cookie } })).json()).cle;
 }, 60_000);
 afterAll(() => app.close());
 
@@ -82,7 +102,7 @@ it("ne compte plus un écran qui s'est déconnecté", async () => {
 
 it("enregistre l'image et permet de la réutiliser", async () => {
   const { contenu } = await (await valider({ ...SAISIE, image: JPEG })).json();
-  expect(contenu.image).toMatch(/^\/images\/[a-f0-9]{64}\.jpg$/);
+  expect(contenu.image).toMatch(/^\/images\/[a-f0-9-]{36}\/[a-f0-9]{64}\.jpg$/);
   expect((await fetch(base + contenu.image)).status).toBe(200);
   expect((await valider({ ...SAISIE, image: contenu.image })).status).toBe(200);
 });
