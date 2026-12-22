@@ -20,17 +20,12 @@ import type {
 } from './comptes.dto.js';
 import { NOMS_ROLES } from './droits.js';
 import { JournalService } from './journal.service.js';
-import { empreinteJeton, hacher, motDePasseFaible, nouveauJeton, verifier } from './secrets.js';
+import { empreinteJeton, hacher, nouveauJeton, verifier } from './secrets.js';
 import { type Connecte, SessionsService } from './sessions.service.js';
 
 const JOUR = 24 * 3600_000;
 const LIEN_INVALIDE =
   "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau à l'administrateur.";
-
-function refuserFaible(motDePasse: string, email: string) {
-  const defaut = motDePasseFaible(motDePasse, email);
-  if (defaut) throw new BadRequestException(defaut);
-}
 
 // La base refuse elle-même les doublons, même si deux demandes arrivent au même instant.
 async function sansDoublon<T>(operation: Promise<T>, message: string): Promise<T> {
@@ -62,7 +57,6 @@ export class ComptesService {
   // Crée une entreprise et son premier administrateur. Retourne l'identifiant de la personne.
   async inscrire(saisie: InscriptionDto, premierSeulement: boolean): Promise<string> {
     const { entreprise: nom, email } = saisie;
-    refuserFaible(saisie.motDePasse, email);
     const motDePasse = await hacher(saisie.motDePasse);
     return sansDoublon(
       this.base.db.transaction(
@@ -136,8 +130,7 @@ export class ComptesService {
   }
 
   async utiliserLien(saisie: ChoisirMotDePasseDto): Promise<string> {
-    const { id, email } = await this.lireLien(saisie.jeton);
-    refuserFaible(saisie.motDePasse, email);
+    const { id } = await this.lireLien(saisie.jeton);
     const motDePasse = await hacher(saisie.motDePasse);
     await sansDoublon(
       this.base.db.transaction(async (tx) => {
@@ -180,7 +173,6 @@ export class ComptesService {
 
   async changerMotDePasse(moi: Connecte, { actuel, nouveau }: ChangerMotDePasseDto) {
     await this.exigerMotDePasse(moi, actuel);
-    refuserFaible(nouveau, moi.email);
     await this.base.db
       .update(utilisateurs)
       .set({ motDePasse: await hacher(nouveau) })

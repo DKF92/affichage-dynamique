@@ -51,12 +51,9 @@
         type="password"
         formControlName="nouveau"
         required
-        minlength="12"
         maxlength="128"
         autocomplete="new-password"
-        aria-describedby="regle"
       />
-      <small id="regle">12 caractères au minimum. Une phrase de quelques mots convient.</small>
     </p>
     <button type="submit" class="bouton principal" [disabled]="envois.motDePasse.enCours()">
       Changer le mot de passe

@@ -41,14 +41,9 @@ interface Lien {
               type="password"
               [formControl]="motDePasse"
               required
-              minlength="12"
               maxlength="128"
               autocomplete="new-password"
-              aria-describedby="regle"
             />
-            <small id="regle"
-              >12 caractères au minimum. Une phrase de quelques mots convient.</small
-            >
           </p>
           <p class="erreur" role="alert">{{ envoi.erreur() }}</p>
           <button type="submit" class="bouton principal large" [disabled]="envoi.enCours()">
