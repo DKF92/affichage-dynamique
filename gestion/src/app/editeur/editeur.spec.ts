@@ -1,10 +1,11 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Subject } from 'rxjs';
-import type { Affichage, Contenu, ZoneTexte } from '../../../../commun/contenu';
+import { firstValueFrom, Subject } from 'rxjs';
+import type { Affichage, Contenu, Media, ZoneTexte } from '../../../../commun/contenu';
 import { ContenuService, type Saisie } from '../contenu.service';
 import { DirectService } from '../direct.service';
+import { MediasService } from '../mediatheque/medias.service';
 import { Editeur } from './editeur';
 import { creerTexte, placesTexte } from './zones';
 
@@ -20,6 +21,14 @@ describe('Éditeur', () => {
     affichages,
     recevoir: (id: string, contenu: Contenu) =>
       affichages.update((liste) => liste!.map((a) => (a.id === id ? { ...a, contenu } : a))),
+  };
+  let converti: Subject<Media | null>;
+  const medias = {
+    depots: signal([]),
+    enTravail: signal([]),
+    medias: signal<Partial<Media>[]>([]),
+    usages: () => [],
+    ajouter: () => firstValueFrom(converti),
   };
   const montrer = (contenu: Contenu) => direct.recevoir('a1', contenu);
   let reponse: Subject<{ contenu: Contenu; ecrans: number }>;
@@ -57,6 +66,7 @@ describe('Éditeur', () => {
       { id: 'a2', nom: 'Caisse', contenu: contenu(1, 'Merci') },
     ]);
     reponse = new Subject();
+    converti = new Subject();
     envoyee = null;
     const valider = (id: string, saisie: Saisie) => {
       destination = id;
@@ -68,6 +78,7 @@ describe('Éditeur', () => {
         provideRouter([]),
         { provide: DirectService, useValue: direct },
         { provide: ContenuService, useValue: { valider } },
+        { provide: MediasService, useValue: medias },
       ],
     });
     fixture = TestBed.createComponent(Editeur);
@@ -148,6 +159,42 @@ describe('Éditeur', () => {
     expect(elements()).toEqual(['Ancien', 'Votre texte']);
     await cliquer('[aria-label="Rétablir"]');
     expect(elements()).toEqual(['Ancien']);
+  });
+
+  const video = { id: 'm1', nom: 'four.mov', etat: 'pret', type: 'video', largeur: 1920 };
+  const fini = { ...video, hauteur: 1080, adresse: '/medias/e/m1.mp4' } as Media;
+  const deposer = async () => {
+    const e = new Event('drop', { bubbles: true });
+    const fichiers = [new File(['x'], 'four.mov')];
+    page
+      .querySelector('.plateau')!
+      .dispatchEvent(Object.assign(e, { dataTransfer: { files: fichiers } }));
+    await fixture.whenStable();
+  };
+
+  it('laisse travailler pendant la conversion, puis pose la vidéo sur la bonne affiche', async () => {
+    await deposer();
+    await ecrire('Entre-temps');
+    expect(page.querySelector<HTMLButtonElement>('#valider')!.disabled).toBe(false);
+    converti.next(fini);
+    await vi.waitFor(() => expect(elements()).toEqual(['Vidéo', 'Entre-temps']));
+
+    converti = new Subject();
+    await deposer();
+    fixture.componentRef.setInput('id', 'a2');
+    await fixture.whenStable();
+    converti.next(fini);
+    await fixture.whenStable();
+    expect(elements()).toEqual(['Merci']);
+  });
+
+  it('prend un fichier dans la médiathèque', async () => {
+    HTMLDialogElement.prototype.showModal ??= () => {}; // absent de jsdom
+    medias.medias.set([fini]);
+    await cliquer('#mediatheque');
+    await cliquer('[aria-label="Choisir four.mov"]');
+    expect(elements()).toEqual(['Vidéo', 'Ancien']);
+    expect(page.querySelector('app-fenetre')).toBeNull();
   });
 
   it('annule une phrase tapée en une seule fois', async () => {

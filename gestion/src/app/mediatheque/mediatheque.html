@@ -1,0 +1,38 @@
+<header class="titre-page">
+  <div>
+    <h1>Médiathèque</h1>
+    <p class="sous-titre">
+      Vos images et vidéos, converties automatiquement pour être lues par vos écrans.
+    </p>
+  </div>
+  <button type="button" class="bouton principal" (click)="champ.click()">
+    <app-icone nom="plus" />Ajouter des fichiers
+  </button>
+  <input
+    #champ
+    type="file"
+    multiple
+    hidden
+    [accept]="acceptes"
+    aria-label="Images et vidéos"
+    (change)="ajouter(champ)"
+  />
+</header>
+<p class="erreur" role="alert">{{ suppression.erreur() }}</p>
+
+<app-grille-medias (ouvrir)="ouvert.set($event)" (supprimer)="supprimer($event)" />
+@if (service.medias()?.length === 0 && !service.depots().length) {
+<div class="vide">
+  <p>Déposez ici des images et des vidéos, ou choisissez-les sur votre appareil.</p>
+  <button type="button" class="bouton" (click)="champ.click()">Choisir des fichiers</button>
+</div>
+} @if (ouvert(); as media) {
+<app-fenetre [titre]="media.nom" (fermer)="ouvert.set(null)">
+  @if (media.type === 'video') {
+  <video class="apercu" controls autoplay playsinline [src]="media.adresse"></video>
+  } @else {
+  <img class="apercu" [src]="media.adresse" [alt]="media.nom" />
+  }
+  <p class="details">{{ details(media) }}</p>
+</app-fenetre>
+}

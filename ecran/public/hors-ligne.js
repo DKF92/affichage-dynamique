@@ -38,7 +38,8 @@ self.addEventListener('fetch', (e) => {
       const cache = await caches.open(CACHE);
       try {
         const reponse = await fetch(e.request);
-        if (reponse.ok) e.waitUntil(cache.put(url.pathname, reponse.clone()));
+        // Pas de 206 : un morceau de vidéo ne se garde pas.
+        if (reponse.status === 200) e.waitUntil(cache.put(url.pathname, reponse.clone()));
         return reponse;
       } catch (erreur) {
         const copie = await cache.match(url.pathname);

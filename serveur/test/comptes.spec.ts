@@ -7,13 +7,13 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
+import sharp from 'sharp';
 import { AppModule } from '../src/app.module.js';
 import { CHEMINS } from '../src/chemins.js';
 import { configurer } from '../src/configurer.js';
 import { adressesReseau } from '../src/reseau/adresses.js';
 
 const MDP = 'une vitrine bien rangée';
-const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
 const place = { x: 5, y: 10, l: 90, h: 30, rotation: 0 };
 const commun = { id: 'z1', places: { portrait: place, paysage: place }, opacite: 100, arrondi: 0 };
 const afficheImage = (image: string) => ({
@@ -39,6 +39,11 @@ const affiche = (texte: string) => ({
   ],
 });
 const SAISIE = affiche('Promo');
+const IMAGE = new Uint8Array(
+  await sharp({ create: { width: 8, height: 6, channels: 3, background: 'red' } })
+    .png()
+    .toBuffer(),
+);
 const AUTRE = '00000000-0000-4000-8000-000000000000';
 
 let app: NestExpressApplication;
@@ -83,8 +88,21 @@ class Navigateur {
     return this.get(`affichages/${id}/lien`);
   }
 
-  televerser = (image: Uint8Array) =>
-    this.demander('POST', 'images', image, { 'Content-Type': 'image/jpeg' });
+  // Dépose un fichier dans la médiathèque et attend qu'il soit converti.
+  async deposer(nom: string, octets: Uint8Array) {
+    const type = { 'Content-Type': 'application/octet-stream' };
+    const { statut, corps } = await this.demander('POST', `medias?nom=${nom}`, octets, type);
+    if (statut !== 201) return { statut, corps };
+    const media = await vi.waitFor(
+      async () => {
+        const trouve = (await this.get('medias')).corps.find((m: any) => m.id === corps.id);
+        expect(['pret', 'echec']).toContain(trouve.etat);
+        return trouve;
+      },
+      { timeout: 20_000, interval: 50 },
+    );
+    return { statut, corps: media };
+  }
 
   inscrire = (entreprise: string, email: string) =>
     this.post('inscription', { entreprise, nom: 'Admin', email, motDePasse: MDP });
@@ -228,7 +246,9 @@ describe('Séparation des entreprises', () => {
     ] as const) {
       expect((await fleuriste.demander(methode, chemin, corps)).statut).toBe(404);
     }
-    const { image } = (await boulangerie.televerser(JPEG)).corps;
+    const { id: media, adresse: image } = (await boulangerie.deposer('a.png', IMAGE)).corps;
+    expect((await fleuriste.get('medias')).corps).toEqual([]);
+    expect((await fleuriste.demander('DELETE', `medias/${media}`)).statut).toBe(404);
     expect((await fleuriste.valider(afficheImage(image))).statut).toBe(400);
     expect((await boulangerie.valider(afficheImage(image))).statut).toBe(200);
   });
@@ -236,9 +256,10 @@ describe('Séparation des entreprises', () => {
 
 describe('Droits', () => {
   it("n'accepte une image que d'une personne autorisée à publier", async () => {
-    expect((await new Navigateur().televerser(JPEG)).statut).toBe(401);
+    expect((await new Navigateur().deposer('a.png', IMAGE)).statut).toBe(401);
     const { invite } = await inviter(boulangerie, 'lecteur', 'image@exemple.fr');
-    expect((await invite.televerser(JPEG)).statut).toBe(403);
+    expect((await invite.deposer('a.png', IMAGE)).statut).toBe(403);
+    expect((await invite.get('medias')).statut).toBe(403);
   });
 
   it.each([

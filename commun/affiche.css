@@ -70,7 +70,9 @@
   line-height: 1.2;
   white-space: pre-wrap;
 }
-.zone-image img {
+.zone-image img,
+.zone-video img,
+.zone-video video {
   position: absolute;
   top: 0;
   left: 0;
@@ -81,6 +83,10 @@
   object-fit: cover;
   filter: blur(40px) brightness(0.7);
   transform: scale(1.1);
+}
+.image-absente,
+.zone video[hidden] {
+  display: none;
 }
 .image-entiere {
   object-fit: contain;

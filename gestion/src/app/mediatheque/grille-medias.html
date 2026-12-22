@@ -1,0 +1,86 @@
+@if (service.medias()?.length) {
+<div class="filtres" role="group" aria-label="Montrer">
+  @for (f of filtres; track f[0]) {
+  <button type="button" [attr.aria-pressed]="filtre() === f[0]" (click)="filtre.set(f[0])">
+    {{ f[1] }}
+  </button>
+  }
+</div>
+}
+<ul>
+  @for (depot of service.depots(); track depot.numero) {
+  <li>
+    <div class="vignette attente">
+      @if (depot.probleme) {
+      <p class="probleme">{{ depot.probleme }}</p>
+      } @else {
+      <p>Envoi {{ depot.progres }} %</p>
+      <progress
+        max="100"
+        [value]="depot.progres"
+        [attr.aria-label]="'Envoi de ' + depot.nom"
+      ></progress>
+      }
+    </div>
+    <div class="legende">
+      <span class="nom" [title]="depot.nom">{{ depot.nom }}</span>
+      @if (depot.probleme) {
+      <button
+        type="button"
+        class="bouton discret icone"
+        [attr.aria-label]="'Retirer ' + depot.nom"
+        (click)="service.retirerDepot(depot.numero)"
+      >
+        <app-icone nom="fermer" />
+      </button>
+      }
+    </div>
+  </li>
+  } @for (media of visibles(); track media.id) { @let usages = service.usages(media);
+  <li>
+    @if (media.etat === 'pret') {
+    <button
+      type="button"
+      class="vignette"
+      [attr.aria-label]="(choix() ? 'Choisir ' : 'Voir ') + media.nom"
+      (click)="ouvrir.emit(media)"
+    >
+      <img [src]="media.apercu" alt="" loading="lazy" />
+      @if (media.type === 'video') {
+      <span class="duree"><app-icone nom="video" />{{ duree(media.duree ?? 0) }}</span>
+      }
+    </button>
+    } @else {
+    <div class="vignette attente">
+      @if (media.etat === 'echec') {
+      <p class="probleme">{{ media.probleme }}</p>
+      } @else {
+      <p>{{ etat(media) }}</p>
+      <progress
+        max="100"
+        [value]="media.progres ?? 0"
+        [attr.aria-label]="'Conversion de ' + media.nom"
+      ></progress>
+      }
+    </div>
+    }
+    <div class="legende">
+      <span class="nom" [title]="media.nom">{{ media.nom }}</span>
+      @if (!choix()) {
+      <button
+        type="button"
+        class="bouton discret danger icone"
+        [attr.aria-label]="'Supprimer ' + media.nom"
+        title="Supprimer"
+        (click)="supprimer.emit(media)"
+      >
+        <app-icone nom="corbeille" />
+      </button>
+      }
+    </div>
+    @if (usages.length && !choix()) {
+    <p class="usages">Sur {{ usages.join(', ') }}</p>
+    }
+  </li>
+  }
+</ul>

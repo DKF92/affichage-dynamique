@@ -18,7 +18,10 @@
       <app-icone nom="texte" />Un texte
     </button>
     <button type="button" (click)="action.emit('en-image')">
-      <app-icone nom="image" />Une image
+      <app-icone nom="image" />Un fichier
+    </button>
+    <button type="button" class="tout" (click)="action.emit('en-media')">
+      <app-icone nom="mediatheque" />Choisir dans la médiathèque
     </button>
   </div>
 </fieldset>
@@ -176,15 +179,25 @@
   <input #fond type="color" [value]="z.fond" (input)="changer({ fond: fond.value }, 'fond')" />
 </label>
 } } @else {
-<button type="button" (click)="action.emit('en-image')">
-  <app-icone nom="image" />Remplacer l'image
-</button>
+<fieldset>
+  <legend>Remplacer</legend>
+  <div class="paire">
+    <button type="button" (click)="action.emit('en-image')">
+      <app-icone nom="image" />Un fichier
+    </button>
+    <button type="button" (click)="action.emit('en-media')">
+      <app-icone nom="mediatheque" />Médiathèque
+    </button>
+  </div>
+</fieldset>
 <label>
   Dans sa zone
   <select #ajustement (change)="changer({ ajustement: $any(ajustement.value) })">
-    <option value="entiere" [selected]="z.ajustement === 'entiere'">Image entière</option>
+    <option value="entiere" [selected]="z.ajustement === 'entiere'">
+      {{ nomMedia(z) }} entière
+    </option>
     <option value="floue" [selected]="z.ajustement === 'floue'">
-      Image entière, bords floutés
+      {{ nomMedia(z) }} entière, bords floutés
     </option>
     <option value="remplir" [selected]="z.ajustement === 'remplir'">
       Remplir la zone (recadrée)

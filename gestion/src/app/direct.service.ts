@@ -1,5 +1,6 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import type { Affichage, Contenu } from '../../../commun/contenu';
+import { Subject } from 'rxjs';
+import type { Affichage, Contenu, Media } from '../../../commun/contenu';
 import { ouvrirDirect } from '../../../commun/direct';
 import { SessionService } from './session.service';
 
@@ -10,6 +11,9 @@ export class DirectService {
   readonly affichages = signal<Affichage[] | null>(null); // null : pas encore reçus
   readonly ecrans = signal<Record<string, number>>({}); // écrans connectés, par affichage
   readonly relie = signal(false);
+  // Changements de la médiathèque : voir MediasService, qui en garde la liste.
+  readonly media = new Subject<Media>();
+  readonly mediaSupprime = new Subject<{ id: string }>();
 
   constructor() {
     const personne = computed(() => this.session.moi()?.id);
@@ -20,6 +24,8 @@ export class DirectService {
         affichages: (affichages) => this.affichages.set(affichages),
         contenu: ({ affichage, contenu }) => this.recevoir(affichage, contenu),
         postes: (ecrans) => this.ecrans.set(ecrans),
+        media: (media) => this.media.next(media),
+        mediaSupprime: (media) => this.mediaSupprime.next(media),
         etat: (relie) => {
           this.relie.set(relie);
           if (!relie) this.session.verifier();

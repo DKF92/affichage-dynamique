@@ -60,6 +60,13 @@ export const routes: Routes = [
         ],
         loadComponent: () => import('./editeur/editeur').then((m) => m.Editeur),
       },
+      {
+        path: 'mediatheque',
+        title: 'Médiathèque · Affichage dynamique',
+        canActivate: [connecte],
+        data: { droit: 'publier' },
+        loadComponent: () => import('./mediatheque/mediatheque').then((m) => m.Mediatheque),
+      },
       // Anciennes adresses, peut-être gardées en favori
       { path: 'affichage', redirectTo: 'affichages' },
       { path: 'ecrans', redirectTo: 'affichages' },

@@ -54,14 +54,11 @@ export function securiser(app: NestExpressApplication) {
     }, suite);
   });
 
-  // Seules les personnes connectées peuvent envoyer de gros fichiers.
+  // Seules les personnes connectées peuvent envoyer beaucoup de données. Les images et les vidéos
+  // ne passent pas par ici : voir medias.service.ts.
   const petit = express.json({ limit: '20kb' });
   const grand = express.json({ limit: '1mb' });
-  const image = express.raw({ type: ['image/jpeg', 'image/png'], limit: '20mb' });
   app.use('/api', (req: Requete, res: Response, suite: NextFunction) =>
     (req.moi ? grand : petit)(req, res, suite),
-  );
-  app.use('/api/images', (req: Requete, res: Response, suite: NextFunction) =>
-    req.moi ? image(req, res, suite) : suite(),
   );
 }

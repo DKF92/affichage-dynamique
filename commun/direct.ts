@@ -1,4 +1,4 @@
-import type { Affichage, Contenu } from './contenu';
+import type { Affichage, Contenu, Media } from './contenu';
 
 const SILENCE_MAX = 15000; // le serveur donne un signal toutes les 5 secondes
 
@@ -13,6 +13,8 @@ interface ReactionsGestion {
   affichages(affichages: Affichage[]): void; // à l'ouverture, puis si la liste change
   contenu(changement: { affichage: string; contenu: Contenu }): void;
   postes(ecrans: Record<string, number>): void; // écrans connectés, par affichage
+  media(media: Media): void; // ajouté à la médiathèque, ou plus avancé dans sa conversion
+  mediaSupprime(media: { id: string }): void;
 }
 
 // Liaison en direct avec le serveur. Elle se rétablit toute seule après une coupure.
@@ -49,6 +51,8 @@ export function ouvrirDirect(
     ecouter('affichages', reactions.affichages);
     ecouter('contenu', reactions.contenu);
     ecouter('postes', reactions.postes);
+    ecouter('media', reactions.media);
+    ecouter('media-supprime', reactions.mediaSupprime);
     ecouter('non-relie', reactions.nonRelie);
     ecouter('signal');
     source.onopen = () => reactions.etat(true);

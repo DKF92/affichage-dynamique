@@ -1,10 +1,12 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   index,
   integer,
   jsonb,
   pgTable,
+  real,
   text,
   timestamp,
   uuid,
@@ -52,4 +54,32 @@ export const contenus = pgTable(
     valideLe: date('valide_le').notNull().defaultNow(),
   },
   (t) => [index('contenus_affichage').on(t.affichageId, t.version)],
+);
+
+export type EtatMedia = 'attente' | 'conversion' | 'pret' | 'echec';
+
+// La médiathèque : les images et les vidéos de l'entreprise, après conversion.
+export const medias = pgTable(
+  'medias',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    entrepriseId: uuid('entreprise_id')
+      .notNull()
+      .references(() => entreprises.id, { onDelete: 'cascade' }),
+    auteurId: uuid('auteur_id').references(() => utilisateurs.id, { onDelete: 'set null' }),
+    nom: text().notNull(), // celui du fichier d'origine
+    etat: text().$type<EtatMedia>().notNull().default('attente'),
+    probleme: text(), // pourquoi la conversion a échoué
+    // Connus une fois le fichier prêt. Les adresses commencent par /medias/ (ou /images/, avant la
+    // médiathèque) et donnent aussi la place du fichier dans le dossier de données.
+    type: text().$type<'image' | 'video'>(),
+    adresse: text(),
+    apercu: text(),
+    largeur: integer(),
+    hauteur: integer(),
+    duree: real(), // en secondes, pour une vidéo
+    poids: bigint({ mode: 'number' }).notNull(), // en octets
+    creeLe: date('cree_le').notNull().defaultNow(),
+  },
+  (t) => [index('medias_entreprise').on(t.entrepriseId, t.creeLe)],
 );

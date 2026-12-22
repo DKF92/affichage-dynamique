@@ -36,9 +36,7 @@ const forme = { ...commun, id: 'f1', type: 'forme', forme: 'ellipse', couleur: '
 const affiche = (...zones: unknown[]) => ({ couleur: '#112233', zones });
 const SAISIE = affiche(texte('-20 %'));
 
-const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
 const AUTRE = '00000000-0000-4000-8000-000000000000'; // une autre entreprise
-const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
 
 let app: NestExpressApplication;
 let base: string;
@@ -63,13 +61,6 @@ const valider = (corps: unknown, type = 'application/json') =>
     method: 'POST',
     headers: { 'Content-Type': type, Cookie: cookie },
     body: JSON.stringify(corps),
-  });
-
-const televerser = (octets: Buffer, type: string) =>
-  fetch(`${base}/api/images`, {
-    method: 'POST',
-    headers: { 'Content-Type': type, Cookie: cookie },
-    body: new Uint8Array(octets),
   });
 
 async function* ecouter(role: string) {
@@ -138,28 +129,9 @@ it("ne compte plus un écran qui s'est déconnecté", async () => {
   await vi.waitFor(async () => expect((await (await valider(SAISIE)).json()).ecrans).toBe(2));
 });
 
-it.each([
-  [JPEG, 'image/jpeg', 'jpg'],
-  [PNG, 'image/png', 'png'],
-])("enregistre l'image puis l'affiche : %#", async (octets, type, extension) => {
-  const { image: adresse } = await (await televerser(octets, type)).json();
-  expect(adresse).toMatch(new RegExp(`^/images/[a-f0-9-]{36}/[a-f0-9]{64}\\.${extension}$`));
-  expect((await fetch(base + adresse)).headers.get('content-type')).toBe(type);
-  const reponse = await (await valider(affiche(image(adresse)))).json();
-  expect(reponse.contenu.zones[0].image).toBe(adresse);
-});
-
-it.each([
-  [Buffer.from('<svg onload="alert(1)">'), 'image/png'],
-  [Buffer.from('{}'), 'application/json'],
-  [JPEG, 'text/html'],
-])("refuse un fichier qui n'est pas une image : %#", async (octets, type) => {
-  expect((await televerser(octets, type)).status).toBe(400);
-});
-
 const tropLoin = { portrait: place, paysage: { ...place, x: 500 } };
 it.each([
-  [affiche(), 'Ajoutez au moins un texte, une image ou une zone.'],
+  [affiche(), 'Ajoutez au moins un texte, une image, une vidéo ou une zone.'],
   [affiche(texte('a'.repeat(1001))), 'Texte : 1000 caractères au maximum.'],
   [affiche(texte('a', { texte: 12 })), /^Texte/],
   [affiche(texte('a', { couleur: 'red' })), 'Couleur incorrecte.'],
@@ -175,6 +147,8 @@ it.each([
   [affiche(image('/images/../base/PG_VERSION')), 'Image incorrecte.'],
   [affiche(image(`/images/${'a'.repeat(64)}.jpg`)), /n'existe plus/],
   [affiche(image(`/images/${AUTRE}/${'a'.repeat(64)}.jpg`)), 'Image incorrecte.'],
+  [affiche(image(`/medias/${AUTRE}/${AUTRE}.jpg`)), 'Image incorrecte.'],
+  [affiche({ ...image(''), type: 'video', video: `/medias/${AUTRE}/${AUTRE}.mp4` }), /^Vidéo/],
   [affiche(null), /./],
   [{ ...SAISIE, couleur: '#123' }, 'Couleur incorrecte.'],
   [{ couleur: '#112233', zones: 'x' }, /./],

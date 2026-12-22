@@ -41,15 +41,22 @@ export interface ZoneImage extends ZoneCommune {
   ajustement: 'entiere' | 'floue' | 'remplir';
 }
 
+// Toujours lue en boucle et sans le son : les navigateurs refusent de lancer seuls une vidéo sonore.
+export interface ZoneVideo extends ZoneCommune {
+  type: 'video';
+  video: string;
+  ajustement: ZoneImage['ajustement'];
+}
+
 export interface ZoneForme extends ZoneCommune {
   type: 'forme';
   forme: 'rectangle' | 'ellipse';
   couleur: string;
 }
 
-// Pour ajouter un type (vidéo, météo…) : le décrire ici, dans zones.dto.ts, et le dessiner dans
+// Pour ajouter un type (météo, horloge…) : le décrire ici, dans zones.dto.ts, et le dessiner dans
 // affiche.ts. Un écran qui ne connaît pas encore un type l'ignore et affiche le reste.
-export type Zone = ZoneTexte | ZoneImage | ZoneForme;
+export type Zone = ZoneTexte | ZoneImage | ZoneVideo | ZoneForme;
 
 export interface Contenu {
   version: number;
@@ -63,3 +70,24 @@ export interface Affichage {
   nom: string;
   contenu: Contenu; // ce que montrent ses écrans en ce moment
 }
+
+// Un fichier de la médiathèque. À garder identique à serveur/src/medias/medias.service.ts.
+export interface Media {
+  id: string;
+  nom: string;
+  etat: 'attente' | 'conversion' | 'pret' | 'echec';
+  probleme: string | null; // pourquoi la conversion a échoué
+  // Connus une fois le fichier prêt
+  type: 'image' | 'video' | null;
+  adresse: string | null;
+  apercu: string | null;
+  largeur: number | null;
+  hauteur: number | null;
+  duree: number | null; // en secondes, pour une vidéo
+  poids: number; // en octets
+  creeLe: string;
+  progres?: number; // de 0 à 99, pendant la conversion
+}
+
+// Image fixe d'une vidéo : montrée avant le démarrage, ou si l'appareil ne sait pas lire la vidéo.
+export const apercuVideo = (video: string) => video.replace(/\.mp4$/, '-apercu.jpg');

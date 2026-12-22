@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -15,21 +16,23 @@ import { firstValueFrom } from 'rxjs';
 import {
   type Format,
   FORMATS,
+  type Media,
   type Place,
   type Zone,
-  type ZoneImage,
 } from '../../../../commun/contenu';
 import { ContenuService } from '../contenu.service';
 import { DirectService } from '../direct.service';
+import { Fenetre } from '../fenetre';
 import { Icone } from '../icone';
-import { preparerImage } from './preparer-image';
+import { GrilleMedias } from '../mediatheque/grille-medias';
+import { FICHIERS_ACCEPTES, MediasService } from '../mediatheque/medias.service';
 import { Brouillon } from './brouillon';
 import { deplacer } from './geometrie';
 import { type Action, Reglages } from './reglages';
 import { Scene } from './scene';
 import {
   creerForme,
-  creerImage,
+  creerMedia,
   creerTexte,
   dupliquer,
   nommer,
@@ -43,7 +46,7 @@ const ZONES_MAX = 50;
 // L'éditeur : composer une affiche avec des zones, puis « Valider » pour l'envoyer aux écrans.
 @Component({
   selector: 'app-editeur',
-  imports: [Scene, Reglages, Icone, RouterLink],
+  imports: [Scene, Reglages, Fenetre, GrilleMedias, Icone, RouterLink],
   providers: [Brouillon],
   templateUrl: './editeur.html',
   styleUrl: './editeur.css',
@@ -55,6 +58,7 @@ const ZONES_MAX = 50;
 export class Editeur {
   private readonly contenus = inject(ContenuService);
   private readonly direct = inject(DirectService);
+  protected readonly medias = inject(MediasService);
   protected readonly brouillon = inject(Brouillon);
 
   readonly id = input.required<string>(); // vient de l'adresse : /affichages/:id
@@ -82,7 +86,15 @@ export class Editeur {
   // La liste se lit comme une pile : l'élément du dessus en premier.
   protected readonly pile = computed(() => [...this.saisie().zones].reverse());
 
-  protected readonly occupe = signal(false); // une image est en cours d'ajout
+  protected readonly acceptes = FICHIERS_ACCEPTES;
+  // Fichiers ajoutés depuis cette page et pas encore posés sur l'affiche.
+  private readonly attendus = signal<File[]>([]);
+  protected readonly enConversion = computed(() => {
+    const noms = this.attendus().map((fichier) => fichier.name);
+    return this.medias.enTravail().filter(({ nom }) => noms.includes(nom));
+  });
+  // La fenêtre de la médiathèque ; `pour` : la zone à remplir, sinon une nouvelle.
+  protected readonly choixMedia = signal<{ pour: string | null } | null>(null);
   protected readonly envoi = signal(false);
   protected readonly retour = signal('');
   private readonly enRetard = computed(() => {
@@ -95,9 +107,12 @@ export class Editeur {
 
   private readonly reglages = viewChild(Reglages);
   private readonly fichiers = viewChild.required<ElementRef<HTMLInputElement>>('fichiers');
-  private imagePour: string | null = null; // zone qui attend une image
+  private fichierPour: string | null = null; // zone qui attend un fichier
+
+  private ferme = false; // la page a été quittée
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => (this.ferme = true));
     // Une autre adresse peut réutiliser cette page : on repart alors de l'autre affichage.
     effect(() => {
       this.id();
@@ -145,55 +160,70 @@ export class Editeur {
     return true;
   }
 
-  protected choisirImages(pour: string | null = null) {
-    this.imagePour = pour;
+  protected choisirFichiers(pour: string | null = null) {
+    this.fichierPour = pour;
     const champ = this.fichiers().nativeElement;
     champ.multiple = pour === null;
     champ.click();
   }
 
-  protected imagesChoisies() {
+  protected fichiersChoisis() {
     const champ = this.fichiers().nativeElement;
     const fichiers = [...(champ.files ?? [])];
     champ.value = ''; // permet de choisir deux fois de suite le même fichier
-    return this.ajouterImages(fichiers, this.imagePour);
+    return this.ajouterFichiers(fichiers, this.fichierPour);
   }
 
   protected deposer(e: DragEvent) {
     e.preventDefault();
-    const images = [...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/'));
-    return this.ajouterImages(images);
+    return this.ajouterFichiers([...(e.dataTransfer?.files ?? [])]);
   }
 
-  private async ajouterImages(fichiers: File[], pour: string | null = null) {
-    if (!fichiers.length || this.occupe()) return;
-    this.occupe.set(true);
-    this.retour.set("Ajout de l'image…");
-    let probleme = '';
-    for (const fichier of fichiers) {
-      try {
-        const { fichier: allege, proportion } = await preparerImage(fichier);
-        const adresse = await firstValueFrom(this.contenus.televerser(allege));
-        if (pour) this.remplirAvecImage(pour, adresse);
-        else this.ajouter(creerImage(adresse, placesImage(proportion, this.saisie().zones.length)));
-      } catch (erreur) {
-        probleme =
-          erreur instanceof HttpErrorResponse
-            ? this.expliquer(erreur)
-            : `« ${fichier.name} » ne peut pas être lue. Essayez un fichier JPG ou PNG.`;
-      }
+  // Une vidéo peut mettre plusieurs minutes à se convertir : on continue à travailler, elle se pose
+  // sur l'affiche une fois prête.
+  private async ajouterFichiers(fichiers: File[], pour: string | null = null) {
+    const affichage = this.id();
+    this.attendus.update((liste) => [...liste, ...fichiers]);
+    await Promise.all(
+      fichiers.map(async (fichier) => {
+        const media = await this.medias.ajouter(fichier);
+        this.attendus.update((liste) => liste.filter((f) => f !== fichier));
+        if (this.ferme || affichage !== this.id()) return; // le fichier reste dans la médiathèque
+        if (media) this.poser(media, pour);
+        else {
+          const echec = this.medias.medias()?.find((m) => m.nom === fichier.name);
+          if (echec?.probleme) this.retour.set(`« ${fichier.name} » : ${echec.probleme}`);
+        }
+      }),
+    );
+  }
+
+  protected ouvrirMediatheque(pour: string | null = null) {
+    this.dessiner.set(false);
+    this.choixMedia.set({ pour });
+  }
+
+  protected mediaChoisi(media: Media, pour: string | null) {
+    this.choixMedia.set(null);
+    this.poser(media, pour);
+  }
+
+  private poser(media: Media, pour: string | null) {
+    const { zones } = this.saisie();
+    if (!pour || !zones.some((zone) => zone.id === pour)) {
+      const proportion = media.largeur! / media.hauteur!;
+      this.ajouter(creerMedia(media, placesImage(proportion, zones.length)));
+    } else {
+      this.remplacer(pour, (zone) => {
+        const { id, places, opacite, arrondi } = zone;
+        const ajustement =
+          zone.type === 'image' || zone.type === 'video' ? zone.ajustement : 'remplir';
+        return { ...creerMedia(media, places), id, opacite, arrondi, ajustement };
+      });
     }
-    this.occupe.set(false);
-    if (probleme || this.retour() === "Ajout de l'image…") this.retour.set(probleme);
-  }
-
-  private remplirAvecImage(id: string, adresse: string) {
-    this.remplacer(id, (zone) => {
-      if (zone.type === 'image') return { ...zone, image: adresse };
-      const { opacite, arrondi, places } = zone;
-      const image: ZoneImage = { ...creerImage(adresse, places), id, opacite, arrondi };
-      return { ...image, ajustement: 'remplir' };
-    });
+    if (this.saisie().zones.filter(({ type }) => type === 'video').length > 1) {
+      this.retour.set("Beaucoup de téléviseurs ne lisent qu'une vidéo à la fois.");
+    }
   }
 
   // --- Modifier ---
@@ -263,7 +293,7 @@ export class Editeur {
       case 'fond': {
         const places = { paysage: PLEIN_ECRAN, portrait: PLEIN_ECRAN };
         const fond: Zone = { ...zone, places, arrondi: 0 };
-        if (fond.type === 'image') fond.ajustement = 'floue';
+        if (fond.type === 'image' || fond.type === 'video') fond.ajustement = 'floue';
         return this.changer({ zones: [fond, ...autres] });
       }
       case 'dupliquer':
@@ -273,7 +303,9 @@ export class Editeur {
         this.selection.set(null);
         return this.changer({ zones: autres });
       case 'en-image':
-        return this.choisirImages(zone.id);
+        return this.choisirFichiers(zone.id);
+      case 'en-media':
+        return this.ouvrirMediatheque(zone.id);
       case 'en-texte': {
         if (zone.type !== 'forme') return;
         const texte = creerTexte(zone.places, zone.couleur, zone.couleur);
@@ -285,6 +317,7 @@ export class Editeur {
   }
 
   protected clavier(e: KeyboardEvent) {
+    if (this.choixMedia()) return;
     const cible = e.target as HTMLElement;
     const touche = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey) {
@@ -347,7 +380,6 @@ export class Editeur {
   private expliquer(erreur: unknown): string {
     if (erreur instanceof HttpErrorResponse) {
       if ([400, 401, 403, 404].includes(erreur.status)) return erreur.error.message;
-      if (erreur.status === 413) return 'Image trop lourde.';
       if (erreur.status === 500) return "L'enregistrement n'a pas fonctionné.";
     }
     return "Pas de liaison avec l'application. Votre affiche est conservée, réessayez.";
