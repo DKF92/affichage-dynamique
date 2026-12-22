@@ -48,8 +48,7 @@ h1 {
   flex: none;
   min-width: 112px;
 }
-#autre-version,
-.disparu {
+#autre-version {
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -62,8 +61,7 @@ h1 {
   font-size: 15px;
   font-weight: 600;
 }
-#autre-version p,
-.disparu {
+#autre-version p {
   margin: 0;
 }
 

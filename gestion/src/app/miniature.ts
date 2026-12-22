@@ -15,7 +15,7 @@ import type { Contenu } from '../../../commun/contenu';
 @Component({
   selector: 'app-miniature',
   template: '',
-  styles: ':host { position: relative; display: block; overflow: hidden; background: #000; }',
+  styles: ':host { position: relative; display: block; overflow: hidden; background: var(--creux); }',
 })
 export class Miniature {
   readonly contenu = input.required<Contenu>();
