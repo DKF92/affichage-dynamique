@@ -68,8 +68,8 @@ import { QrCode } from './qr-code';
               </p>
             }
             <p>
-              À faire si quelqu'un qui ne devait pas connaître ce lien l'a vu. Les écrans de cet
-              affichage s'arrêtent : il faut ensuite les relier avec le nouveau lien.
+              À faire si quelqu'un qui ne devait pas connaître ce lien l'a vu. Les écrans ouverts
+              avec ce lien s'arrêtent. Ceux de la page « Écrans » continuent.
             </p>
             <button
               type="button"
@@ -148,7 +148,7 @@ export class Lien {
   protected async remplacer() {
     const accord = await this.confirmation.demander({
       titre: 'Remplacer le lien ?',
-      texte: `Les écrans de « ${this.affichage().nom} » vont s'arrêter. Il faudra les relier de nouveau.`,
+      texte: `Les écrans ouverts avec le lien de « ${this.affichage().nom} » vont s'arrêter. Il faudra les relier de nouveau.`,
       action: 'Remplacer',
       danger: true,
     });

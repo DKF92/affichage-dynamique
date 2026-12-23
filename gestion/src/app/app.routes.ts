@@ -67,9 +67,24 @@ export const routes: Routes = [
         data: { droit: 'publier' },
         loadComponent: () => import('./mediatheque/mediatheque').then((m) => m.Mediatheque),
       },
-      // Anciennes adresses, peut-être gardées en favori
+      {
+        path: 'ecrans',
+        pathMatch: 'full',
+        title: 'Écrans · Affichage dynamique',
+        canActivate: [connecte],
+        data: { droit: 'ecrans' },
+        loadComponent: () => import('./ecrans/ecrans').then((m) => m.Ecrans),
+      },
+      {
+        // Aussi l'adresse du QR code montré par un écran à installer, suivie de ?code=
+        path: 'ecrans/ajouter',
+        title: 'Ajouter un écran · Affichage dynamique',
+        canActivate: [connecte],
+        data: { droit: 'ecrans' },
+        loadComponent: () => import('./ecrans/ajouter-ecran').then((m) => m.AjouterEcran),
+      },
+      // Ancienne adresse, peut-être gardée en favori
       { path: 'affichage', redirectTo: 'affichages' },
-      { path: 'ecrans', redirectTo: 'affichages' },
       {
         path: 'equipe',
         title: 'Équipe · Affichage dynamique',

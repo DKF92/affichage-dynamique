@@ -19,11 +19,15 @@ export function adressesEcrans(req: Request): string[] {
   return adressesReseau().map((ip) => `http://${ip}:${req.socket.localPort}`);
 }
 
-// Adresse de la page de gestion à mettre dans un lien destiné à quelqu'un d'autre.
+// Adresse de la page de gestion à donner à un autre appareil : lien d'invitation, QR code d'un écran.
 export function adressePourAutrui(req: Request): string {
-  const publique = adressePublique() ?? process.env.ADRESSE_GESTION; // la seconde en développement
+  const publique = adressePublique();
   if (publique) return publique;
-  const { hostname } = new URL(`http://${req.headers.host}`);
-  const locale = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
-  return (locale && adressesEcrans(req)[0]) || `http://${req.headers.host}`;
+  const demandee = new URL(`http://${req.headers.host}`);
+  const locale = ['localhost', '127.0.0.1', '[::1]'].includes(demandee.hostname);
+  const hote = (locale && adressesReseau()[0]) || demandee.hostname;
+  // En développement, Angular sert la page de gestion sur un autre port.
+  const { ADRESSE_GESTION } = process.env;
+  const port = ADRESSE_GESTION ? new URL(ADRESSE_GESTION).port : demandee.port;
+  return `http://${hote}${port && `:${port}`}`;
 }

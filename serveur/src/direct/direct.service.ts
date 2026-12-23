@@ -5,6 +5,7 @@ export interface Poste {
   role: 'ecran' | 'gestion';
   entrepriseId: string;
   affichageId?: string; // seulement pour « ecran »
+  ecranId?: string; // seulement pour un écran installé avec sa propre clé
   utilisateurId?: string; // seulement pour « gestion »
   session?: string;
 }
@@ -41,6 +42,25 @@ export class DirectService implements OnApplicationShutdown {
 
   couper(critere: (poste: Poste) => boolean) {
     for (const [liaison, poste] of [...this.postes]) if (critere(poste)) liaison.complete();
+  }
+
+  // Donne un autre affichage à un écran installé, sans couper sa liaison.
+  placer(ecranId: string, affichageId: string | undefined, premier: MessageEvent) {
+    for (const [liaison, poste] of [...this.postes]) {
+      if (poste.ecranId !== ecranId || poste.affichageId === affichageId) continue;
+      poste.affichageId = affichageId;
+      liaison.next(premier);
+      this.annoncerPostes(poste.entrepriseId);
+    }
+  }
+
+  // Écrans installés qui sont connectés en ce moment.
+  ecransConnectes(entrepriseId: string): Set<string> {
+    const connectes = new Set<string>();
+    for (const { entrepriseId: entreprise, ecranId } of this.postes.values()) {
+      if (ecranId && entreprise === entrepriseId) connectes.add(ecranId);
+    }
+    return connectes;
   }
 
   // Nombre d'écrans connectés, par affichage.

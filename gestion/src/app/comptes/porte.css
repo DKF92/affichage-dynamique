@@ -24,8 +24,13 @@ app-logo {
   margin: 14px 14px 14px 0;
   padding: clamp(24px, 5vw, 80px);
   overflow: hidden;
-  background: var(--marque);
+  background:
+    radial-gradient(60% 50% at 30% 32%, rgb(255 122 69 / 34%), transparent),
+    radial-gradient(45% 60% at 82% 50%, rgb(120 150 255 / 45%), transparent),
+    radial-gradient(50% 40% at 34% 78%, rgb(255 211 77 / 16%), transparent),
+    linear-gradient(180deg, var(--nuit-haute), var(--nuit));
   border-radius: 28px;
+  perspective: 1500px;
   font-family: var(--police-titre);
   container-type: inline-size;
 }
@@ -35,9 +40,13 @@ app-logo {
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
-  border: 0.8cqi solid var(--nuit);
+  border: 0.8cqi solid #0a0c18;
   border-radius: 1.8cqi;
-  box-shadow: 0 2.4cqi 5cqi rgb(13 18 48 / 35%);
+  box-shadow:
+    0 0 0 1px #4b5378,
+    0 0 12cqi -2cqi var(--lueur),
+    0 3cqi 6cqi rgb(0 0 0 / 45%);
+  transform: rotateY(6deg);
   line-height: 1.15;
 }
 .ecran span {
@@ -48,7 +57,8 @@ app-logo {
   aspect-ratio: 16 / 9;
   padding: 0 4cqi;
   color: #330f00;
-  background: var(--accent);
+  background: linear-gradient(150deg, #ff9a68, #ff6a33);
+  --lueur: #ff7a45;
 }
 .promo b {
   font-size: 15cqi;
@@ -61,6 +71,8 @@ app-logo {
   gap: 2.4cqi;
   aspect-ratio: 9 / 16;
   align-self: center;
+  transform: rotateY(-9deg);
+  --lueur: #9db2ff;
   padding: 0 3cqi;
   color: var(--nuit);
   background: #fff;
@@ -76,7 +88,8 @@ app-logo {
   aspect-ratio: 5 / 2;
   padding: 0 4cqi;
   color: #fff;
-  background: var(--nuit);
+  background: linear-gradient(150deg, #1d2560, #0d1130);
+  --lueur: #6d5a2c;
 }
 .horaires b {
   color: #ffd34d;

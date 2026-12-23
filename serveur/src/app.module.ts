@@ -15,6 +15,9 @@ import { ContenuController } from './contenu/contenu.controller.js';
 import { ContenuService } from './contenu/contenu.service.js';
 import { DirectController } from './direct/direct.controller.js';
 import { DirectService } from './direct/direct.service.js';
+import { EcransController } from './ecrans/ecrans.controller.js';
+import { EcransService } from './ecrans/ecrans.service.js';
+import { InstallationsService } from './ecrans/installations.service.js';
 import { EntrepriseController } from './entreprise/entreprise.controller.js';
 import { EntrepriseService } from './entreprise/entreprise.service.js';
 import { MediasController } from './medias/medias.controller.js';
@@ -30,6 +33,7 @@ import { MediasService } from './medias/medias.service.js';
     EntrepriseController,
     AffichagesController,
     ContenuController,
+    EcransController,
     MediasController,
     DirectController,
   ],
@@ -42,6 +46,8 @@ import { MediasService } from './medias/medias.service.js';
     EntrepriseService,
     AffichagesService,
     ContenuService,
+    EcransService,
+    InstallationsService,
     MediasService,
     DirectService,
     { provide: APP_GUARD, useClass: AccesGuard }, // passe avant toutes les routes

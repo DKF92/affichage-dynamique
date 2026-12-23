@@ -1,10 +1,13 @@
 import { dessinerAffiche, effacerAffiche } from '../../commun/affiche';
 import { apercuVideo, type Contenu } from '../../commun/contenu';
 import { ouvrirDirect } from '../../commun/direct';
+import { traceQr } from '../../commun/qr';
+import { suivrePleinEcran } from './plein-ecran';
 
 const cadre = document.getElementById('cadre')!;
 const reglages = document.getElementById('reglages')!;
-const nonRelie = document.getElementById('non-relie')!;
+const installation = document.getElementById('installation')!;
+const message = document.getElementById('message')!;
 const horsLiaison = document.getElementById('hors-liaison')!;
 
 function lireMemoire<T>(cle: string): T | null {
@@ -119,7 +122,7 @@ function recevoir(contenu: Contenu) {
     () => {
       if (attendu !== contenu) return;
       affiche = contenu;
-      garder(MEMOIRE, contenu);
+      garder(nomMemoire(identite), contenu);
       dessiner();
       ranger(fichiers);
     },
@@ -130,12 +133,43 @@ function recevoir(contenu: Contenu) {
   );
 }
 
-// La clé relie l'écran à son entreprise. Elle arrive dans l'adresse, puis reste en mémoire.
-const ancienneCle = lireMemoire<string>('cle');
-const cle = (/[?&]cle=([^&]+)/.exec(location.search) || [])[1] || ancienneCle;
-if (cle !== ancienneCle) garder('cle', cle);
-// Une mémoire par clé : deux affichages ouverts dans le même navigateur ne se mélangent pas.
-const MEMOIRE = 'contenu:' + (cle || '');
+// Qui est cet écran ? Trois cas :
+// - installé avec un QR code : il a sa propre clé, gardée sous le nom « ecran » ;
+// - ouvert avec le lien d'un affichage : la clé du lien arrive dans l'adresse, puis reste en mémoire ;
+// - installé avant les comptes : aucune clé, mais une affiche en mémoire.
+// Sinon, il est à installer.
+interface Identite {
+  cle?: string;
+  propre: boolean; // clé à lui, et non celle d'un lien
+}
+function identifier(): Identite {
+  const duLien = (/[?&]cle=([^&]+)/.exec(location.search) || [])[1];
+  if (duLien) {
+    garder('cle', duLien);
+    return { cle: duLien, propre: false };
+  }
+  const propre = lireMemoire<string>('ecran');
+  if (propre) return { cle: propre, propre: true };
+  if (!/[?&]installer/.test(location.search)) {
+    const ancienne = lireMemoire<string>('cle');
+    if (ancienne) return { cle: ancienne, propre: false };
+    if (lireMemoire('contenu:')) return { propre: false };
+  }
+  return { cle: inventerCle(), propre: true };
+}
+
+// 32 octets au hasard, en base64url. Seul cet appareil la connaît ; elle ne vaut rien tant que
+// personne ne l'a acceptée dans la page de gestion.
+function inventerCle() {
+  const octets = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode.apply(null, Array.from(octets)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=/g, '');
+}
+
+// Une mémoire par lien : deux affichages ouverts dans le même navigateur ne se mélangent pas.
+const nomMemoire = ({ cle, propre }: Identite) => 'contenu:' + (propre ? 'ecran' : cle || '');
 
 // L'application a été mise à jour pendant que cet écran restait ouvert : son ancien programme ne
 // saurait pas forcément dessiner les nouvelles affiches. Un seul essai par version, pour ne pas
@@ -151,28 +185,84 @@ function verifierProgramme({ numero }: { numero: string }) {
     .catch(() => {}); // serveur reparti ou mémoire indisponible : l'affiche reste telle quelle
 }
 
-const memoire = lireMemoire<Contenu>(MEMOIRE);
-if (memoire?.zones) recevoir(memoire); // une mémoire d'avant les zones est ignorée
-ouvrirDirect(
-  'ecran',
-  {
-    programme: verifierProgramme,
-    contenu: (contenu) => {
-      nonRelie.hidden = true;
-      recevoir(contenu);
+// Une seule de ces pages à la fois, ou aucune quand l'affiche est visible.
+function montrerPage(page: HTMLElement | null) {
+  installation.hidden = page !== installation;
+  message.hidden = page !== message;
+}
+function expliquer(titre: string, texte: string) {
+  message.querySelector('h1')!.textContent = titre;
+  message.querySelector('p')!.textContent = texte;
+  montrerPage(message);
+}
+function oublierAffiche() {
+  attendu = affiche = null;
+  garder(nomMemoire(identite), null);
+  effacerAffiche(cadre);
+  ranger([]);
+}
+// Dès que l'écran est accepté, sa clé remplace pour de bon le lien ouvert auparavant.
+function confirmerCle() {
+  if (!identite.propre || lireMemoire('ecran') === identite.cle) return;
+  garder('ecran', identite.cle);
+  garder('cle', null);
+}
+
+let identite = identifier();
+let fermer = () => {};
+function relier() {
+  fermer();
+  const memoire = lireMemoire<Contenu>(nomMemoire(identite));
+  if (memoire?.zones) recevoir(memoire); // une mémoire d'avant les zones est ignorée
+  fermer = ouvrirDirect(
+    'ecran',
+    {
+      programme: verifierProgramme,
+      contenu: (contenu) => {
+        confirmerCle();
+        montrerPage(null);
+        recevoir(contenu);
+      },
+      installation: ({ code, adresse }) => {
+        oublierAffiche();
+        document.getElementById('code')!.textContent = code.slice(0, 3) + ' ' + code.slice(3);
+        const { taille, trace } = traceQr(adresse);
+        document.getElementById('qr')!.innerHTML =
+          `<svg viewBox="0 0 ${taille} ${taille}" shape-rendering="crispEdges">` +
+          `<path fill="#fff" d="M0 0h${taille}v${taille}H0z"/><path d="${trace}"/></svg>`;
+        montrerPage(installation);
+      },
+      sansAffichage: () => {
+        confirmerCle();
+        oublierAffiche();
+        expliquer(
+          'Cet écran est relié',
+          "Il n'a pas d'affichage. Choisissez-en un dans l'application de gestion, page « Écrans ».",
+        );
+      },
+      etat: (relie) => {
+        horsLiaison.hidden = relie;
+        // Le code ne vaut plus rien : le serveur en donnera un nouveau.
+        if (!relie && !installation.hidden) attendreServeur();
+      },
+      nonRelie: () => {
+        // Le lien a été remplacé ou son affichage supprimé : autant proposer de relier l'écran.
+        oublierAffiche();
+        identite = { cle: lireMemoire<string>('ecran') || inventerCle(), propre: true };
+        relier();
+      },
     },
-    etat: (relie) => {
-      horsLiaison.hidden = relie;
-    },
-    nonRelie: () => {
-      attendu = affiche = null;
-      garder(MEMOIRE, null);
-      effacerAffiche(cadre);
-      nonRelie.hidden = false;
-    },
-  },
-  cle,
-);
+    identite.cle,
+  );
+}
+function attendreServeur() {
+  expliquer(
+    'Connexion au serveur…',
+    "Si cela dure, vérifiez que l'application est démarrée et que cet écran est sur le même réseau.",
+  );
+}
+relier();
+if (!attendu) attendreServeur();
 window.addEventListener('resize', () => dessiner());
 // La taille des textes dépend de la police : on la recalcule quand une police vient d'arriver.
 document.fonts?.addEventListener('loadingdone', () => dessiner(true));
@@ -186,23 +276,7 @@ setInterval(() => {
   });
 }, 5000);
 
-let minuterie: number | undefined;
-function montrerReglages() {
-  reglages.hidden = false;
-  document.body.style.cursor = 'auto';
-  clearTimeout(minuterie);
-  minuterie = window.setTimeout(() => {
-    reglages.hidden = true;
-    document.body.style.cursor = 'none';
-  }, 4000);
-}
-['mousemove', 'touchstart', 'keydown'].forEach((e) => window.addEventListener(e, montrerReglages));
-montrerReglages();
-
-document.getElementById('plein-ecran')!.onclick = () => {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
-};
+suivrePleinEcran(reglages);
 document.getElementById('tourner')!.onclick = () => {
   rotation = (rotation + 90) % 360;
   garder('rotation', rotation);

@@ -41,7 +41,7 @@ async function demarrer() {
 
   console.log('\nLe serveur est démarré. Laissez cette fenêtre ouverte.\n');
   console.log(`  Page de gestion      : ${adresseAngular ?? adresse}`);
-  console.log('  Écrans               : page « Affichages », bouton « Lien et QR code »');
+  console.log('  Écrans               : page « Écrans », bouton « Ajouter un écran »');
   console.log('\nPour arrêter : Ctrl + C\n');
   ouvrirNavigateur(adresse);
 }

@@ -43,11 +43,15 @@ li {
   /* Un damier discret : on voit qu'une image est détourée */
   background: repeating-conic-gradient(var(--creux) 0 25%, var(--surface) 0 50%) 0 0 / 20px 20px;
   border: 1px solid var(--trait);
-  border-radius: 14px;
+  border-radius: 16px;
+  box-shadow: var(--ombre);
+  transition:
+    translate 0.2s,
+    box-shadow 0.2s;
 }
 button.vignette:hover {
-  border-color: var(--marque);
   box-shadow: var(--ombre-haute);
+  translate: 0 -4px;
 }
 .vignette img {
   position: absolute;

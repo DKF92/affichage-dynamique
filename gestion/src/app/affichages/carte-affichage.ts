@@ -1,15 +1,15 @@
 import { Component, computed, inject, input } from '@angular/core';
 import type { Affichage } from '../../../../commun/contenu';
 import { DirectService } from '../direct.service';
-import { Miniature } from '../miniature';
+import { Televiseur } from '../televiseur';
 
 // Un affichage en résumé : ce qu'il montre, son nom, ses écrans. Les boutons viennent de la page.
 @Component({
   selector: 'app-carte-affichage',
-  imports: [Miniature],
+  imports: [Televiseur],
   host: { class: 'carte' },
   template: `
-    <app-miniature [contenu]="affichage().contenu" aria-hidden="true" />
+    <div class="piece"><app-televiseur [contenu]="affichage().contenu" /></div>
     <div class="titre">
       <h2>{{ affichage().nom }}</h2>
       <span class="etiquette" [class.vive]="nombre()">{{ ecrans() }}</span>
@@ -23,9 +23,25 @@ import { Miniature } from '../miniature';
       min-width: 0;
       overflow: hidden;
     }
-    app-miniature {
-      aspect-ratio: 16 / 9;
-      margin: -24px -24px 18px;
+    .piece {
+      margin: -25px -25px 20px;
+      padding: 26px 30px 34px;
+      overflow: hidden;
+    }
+    app-televiseur {
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    :host {
+      transition:
+        translate 0.25s,
+        box-shadow 0.25s;
+    }
+    :host(:hover) {
+      box-shadow: var(--ombre-haute);
+      translate: 0 -5px;
+    }
+    :host(:hover) app-televiseur {
+      transform: scale(1.04);
     }
     .titre {
       display: grid;
@@ -39,8 +55,8 @@ import { Miniature } from '../miniature';
       overflow-wrap: anywhere;
     }
     @media (max-width: 760px) {
-      app-miniature {
-        margin: -20px -18px 16px;
+      .piece {
+        margin: -21px -19px 18px;
       }
     }
   `,

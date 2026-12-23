@@ -154,7 +154,7 @@ export class AffichagesService {
     return acces;
   }
 
-  // Que doit montrer cet écran ? À l'étape 4, chaque écran aura sa propre clé.
+  // Que montre ce lien ? Les écrans installés ont leur propre clé : voir ecrans.service.ts.
   async trouver(cle: string | undefined) {
     if (cle !== undefined && !/^[0-9a-f]{12}$/.test(cle)) return null;
     const [trouve] = await this.base.db
@@ -165,14 +165,14 @@ export class AffichagesService {
     return trouve ?? null;
   }
 
-  // Les écrans de cet affichage doivent ensuite être reliés de nouveau.
+  // Les écrans ouverts avec ce lien s'arrêtent. Ceux installés avec leur propre clé continuent.
   async changerCle(moi: Connecte, id: string) {
     const { nom } = await this.exiger(moi.entrepriseId, id);
     await this.base.db
       .update(affichages)
       .set({ cle: sql`default`, sansCle: false })
       .where(this.celui(moi, id));
-    this.direct.couper((poste) => poste.affichageId === id);
+    this.direct.couper((poste) => poste.affichageId === id && !poste.ecranId);
     await this.journal.noter(moi, `a changé le lien de l'affichage « ${nom} »`);
   }
 

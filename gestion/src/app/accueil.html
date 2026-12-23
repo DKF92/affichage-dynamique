@@ -1,0 +1,80 @@
+<header class="titre-page">
+  <div>
+    <h1>Bonjour {{ session.moi()?.nom }}</h1>
+    <p class="sous-titre">Voici ce que montrent vos écrans en ce moment.</p>
+  </div>
+  @if (session.peut('publier')) {
+  <a class="bouton principal" routerLink="/affichages">Gérer les affichages</a>
+  }
+</header>
+
+@if (vedette(); as affichage) {
+<section
+  #scene
+  class="scene piece"
+  aria-label="En ce moment"
+  (pointermove)="orienter($event, scene)"
+  (pointerleave)="redresser(scene)"
+>
+  @for (seul of [affichage]; track seul.id) {
+  <div class="ecrans">
+    <app-televiseur class="grand" [contenu]="affichage.contenu" />
+    <app-televiseur class="petit" format="portrait" [contenu]="affichage.contenu" />
+  </div>
+  }
+  <div class="pied">
+    <div>
+      <h2>{{ affichage.nom }}</h2>
+      <p class="direct" [class.vif]="nombre(affichage.id)">{{ etat(affichage.id) }}</p>
+    </div>
+    @if (session.peut('publier')) {
+    <a class="bouton" [routerLink]="['/affichages', affichage.id]">
+      <app-icone nom="crayon" />Modifier
+    </a>
+    }
+  </div>
+
+  @if (direct.affichages()!.length > 1) {
+  <div class="choix" role="group" aria-label="Affichage montré en grand">
+    @for (a of direct.affichages(); track a.id) {
+    <button type="button" [attr.aria-pressed]="a.id === affichage.id" (click)="choix.set(a.id)">
+      <app-televiseur [contenu]="a.contenu" />
+      <span>{{ a.nom }}</span>
+    </button>
+    }
+  </div>
+  }
+</section>
+} @if (direct.affichages()?.length === 0) {
+<p class="vide">Aucun affichage pour l'instant.</p>
+}
+
+<div class="chiffres">
+  <article class="carte">
+    <span class="pastille vert"><app-icone nom="ecrans" /></span>
+    <p><strong>{{ total() }}</strong> {{ total() > 1 ? 'écrans connectés' : 'écran connecté' }}</p>
+    @if (session.peut('ecrans')) {
+    <a class="suite" routerLink="/ecrans/ajouter">Ajouter un écran</a>
+    }
+  </article>
+  <article class="carte">
+    <span class="pastille"><app-icone nom="affichage" /></span>
+    <p>
+      <strong>{{ direct.affichages()?.length ?? 0 }}</strong>
+      {{ (direct.affichages()?.length ?? 0) > 1 ? 'affichages' : 'affichage' }}
+    </p>
+    @if (session.peut('publier')) {
+    <a class="suite" routerLink="/affichages">Voir les affichages</a>
+    }
+  </article>
+  @if (session.peut('publier')) {
+  <article class="carte">
+    <span class="pastille orange"><app-icone nom="mediatheque" /></span>
+    <p>
+      <strong>{{ medias.medias()?.length ?? 0 }}</strong>
+      {{ (medias.medias()?.length ?? 0) > 1 ? 'images et vidéos' : 'image ou vidéo' }}
+    </p>
+    <a class="suite" routerLink="/mediatheque">Ajouter des fichiers</a>
+  </article>
+  }
+</div>

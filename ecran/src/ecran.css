@@ -49,28 +49,94 @@ body {
   border-radius: 8px;
   cursor: pointer;
 }
-#non-relie {
+#reglages button:focus {
+  outline: 4px solid #ff7a45;
+}
+
+/* Écran à relier, ou en attente d'un affichage. Tailles en vmin : lisible de loin sur tout appareil. */
+#installation,
+#message {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
   left: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 8vmin;
+  padding: 7vmin;
   color: #fff;
-  background: #0f2e1c;
-  text-align: center;
+  background: #0d1230;
   font-size: 3.4vmin;
   line-height: 1.4;
 }
-#non-relie h1 {
-  margin: 0;
-  font-size: 7vmin;
+#message {
+  flex-direction: column;
+  text-align: center;
+}
+#installation h1,
+#message h1 {
+  margin: 0 0 3vmin;
+  font-size: 7.5vmin;
   line-height: 1.1;
 }
-#non-relie p {
-  max-width: 32em;
+#installation p,
+#message p {
+  max-width: 26em;
+  margin: 0;
+}
+.etapes {
+  flex: 1;
+  max-width: 88vmin;
+  margin-right: 7vmin;
+}
+#installation .ou {
+  margin-top: 5vmin;
+  color: #b9c0dc;
+}
+#code {
+  color: #ffb08f;
+  font-size: 12vmin;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#installation .pied {
+  color: #b9c0dc;
+  font-size: 2.6vmin;
+}
+#qr {
+  flex: none;
+  width: 58vmin;
+  height: 58vmin;
+  overflow: hidden;
+  border-radius: 3vmin;
+}
+#qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-aspect-ratio: 5/4) {
+  #installation {
+    flex-direction: column-reverse;
+    font-size: 4.4vmin;
+    text-align: center;
+  }
+  .etapes {
+    flex: none;
+    max-width: none;
+    margin: 6vmin 0 0;
+  }
+  #code {
+    font-size: 16vmin;
+  }
+  #installation .pied {
+    font-size: 3.6vmin;
+  }
+  #qr {
+    width: 66vmin;
+    height: 66vmin;
+  }
 }
