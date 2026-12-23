@@ -1,5 +1,5 @@
 import { dessinerAffiche, effacerAffiche } from '../../commun/affiche';
-import type { Contenu } from '../../commun/contenu';
+import { apercuVideo, type Contenu } from '../../commun/contenu';
 import { ouvrirDirect } from '../../commun/direct';
 
 const cadre = document.getElementById('cadre')!;
@@ -34,7 +34,7 @@ function dessiner(refaire = false) {
   cadre.style.width = largeur + 'px';
   cadre.style.height = hauteur + 'px';
   cadre.style.transform = 'translate(-50%, -50%) rotate(' + rotation + 'deg)';
-  dessinerAffiche(cadre, affiche, largeur, hauteur, refaire);
+  dessinerAffiche(cadre, affiche, largeur, hauteur, refaire, (v) => videos[v] || v);
 }
 
 function charger(adresse: string) {
@@ -46,16 +46,82 @@ function charger(adresse: string) {
   });
 }
 
-// L'ancien contenu reste visible tant que les nouvelles images ne sont pas toutes téléchargées.
+// Une vidéo est téléchargée en entier avant d'être montrée : elle tourne ensuite sans réseau, même
+// si le serveur s'arrête. Au-delà de cette taille, trop lourde pour certains appareils, elle est lue
+// au fil du téléchargement.
+const VIDEO_EN_MEMOIRE = 300 * 1024 * 1024;
+const videos: Record<string, string> = {}; // adresse d'une vidéo → sa copie sur cet appareil
+
+function chargerVideo(adresse: string) {
+  if (videos[adresse]) return Promise.resolve();
+  return fetch(adresse).then((reponse) => {
+    if (!reponse.ok) throw new Error('Vidéo absente');
+    if (Number(reponse.headers.get('content-length')) > VIDEO_EN_MEMOIRE) {
+      videos[adresse] = adresse;
+      return reponse.body?.cancel();
+    }
+    return reponse.blob().then((copie) => {
+      // Une autre affiche a pu demander la même vidéo entre-temps.
+      if (!videos[adresse]) videos[adresse] = URL.createObjectURL(copie);
+    });
+  });
+}
+
+// Garde sur l'appareil les fichiers de cette affiche, et libère les autres.
+function ranger(utiles: string[]) {
+  Object.keys(videos).forEach((adresse) => {
+    if (utiles.indexOf(adresse) >= 0) return;
+    if (videos[adresse] !== adresse) URL.revokeObjectURL(videos[adresse]);
+    delete videos[adresse];
+  });
+  // Copies hors réseau (voir hors-ligne.js). D'autres affichages ouverts ici ont aussi les leurs.
+  if (!('caches' in window)) return;
+  const autres = Object.keys(localStorage)
+    .filter((nom) => nom.indexOf('contenu:') === 0)
+    .map((nom) => localStorage.getItem(nom))
+    .join();
+  caches
+    .open('ecran-v1')
+    .then((cache) =>
+      cache.keys().then((demandes) => {
+        const gardes = demandes.map((demande) => new URL(demande.url).pathname);
+        gardes.forEach((chemin) => {
+          if (!/^\/(images|medias)\//.test(chemin) || utiles.indexOf(chemin) >= 0) return;
+          const fichier = chemin.replace(/-apercu\.jpg$/, '.mp4');
+          if (autres.indexOf(fichier) < 0) cache.delete(chemin);
+        });
+        // À la toute première ouverture, les fichiers arrivent avant que la copie ne soit en place.
+        utiles.forEach((adresse) => {
+          if (gardes.indexOf(adresse) < 0 && videos[adresse] !== adresse) {
+            cache.add(adresse).catch(() => {});
+          }
+        });
+      }),
+    )
+    .catch(() => {});
+}
+
+// L'ancien contenu reste visible tant que les nouveaux fichiers ne sont pas tous téléchargés.
 function recevoir(contenu: Contenu) {
   attendu = contenu;
-  const images = contenu.zones.map((zone) => (zone.type === 'image' ? zone.image : ''));
-  Promise.all(images.filter(Boolean).map(charger)).then(
+  const fichiers: string[] = [];
+  const attentes: Promise<unknown>[] = [];
+  contenu.zones.forEach((zone) => {
+    if (zone.type === 'image') {
+      fichiers.push(zone.image);
+      attentes.push(charger(zone.image));
+    } else if (zone.type === 'video') {
+      fichiers.push(zone.video, apercuVideo(zone.video));
+      attentes.push(charger(apercuVideo(zone.video)), chargerVideo(zone.video));
+    }
+  });
+  Promise.all(attentes).then(
     () => {
       if (attendu !== contenu) return;
       affiche = contenu;
       garder(MEMOIRE, contenu);
       dessiner();
+      ranger(fichiers);
     },
     () =>
       setTimeout(() => {
@@ -110,6 +176,15 @@ ouvrirDirect(
 window.addEventListener('resize', () => dessiner());
 // La taille des textes dépend de la police : on la recalcule quand une police vient d'arriver.
 document.fonts?.addEventListener('loadingdone', () => dessiner(true));
+
+// Certains appareils mettent la vidéo en pause (veille, autre application au premier plan).
+setInterval(() => {
+  cadre.querySelectorAll('video').forEach((video) => {
+    if (!video.paused || video.error) return;
+    const lecture = video.play();
+    if (lecture) lecture.catch(() => {});
+  });
+}, 5000);
 
 let minuterie: number | undefined;
 function montrerReglages() {

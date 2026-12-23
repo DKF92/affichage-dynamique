@@ -11,11 +11,12 @@ import {
 import { dessinerAffiche } from '../../../commun/affiche';
 import type { Contenu } from '../../../commun/contenu';
 
-// Ce que montre un écran, en petit. Remplit la place donnée par la page.
+// Ce que montre un écran, en petit. Les vidéos y sont des images fixes. Remplit la place donnée par la page.
 @Component({
   selector: 'app-miniature',
   template: '',
-  styles: ':host { position: relative; display: block; overflow: hidden; background: var(--creux); }',
+  styles:
+    ':host { position: relative; display: block; overflow: hidden; background: var(--creux); }',
 })
 export class Miniature {
   readonly contenu = input.required<Contenu>();
@@ -41,7 +42,7 @@ export class Miniature {
       const { width, height } = this.taille();
       const contenu = this.contenu();
       const refaire = this.polices() > 0;
-      if (width) dessinerAffiche(this.cadre, contenu, width, height, refaire);
+      if (width) dessinerAffiche(this.cadre, contenu, width, height, refaire, null);
     });
   }
 }

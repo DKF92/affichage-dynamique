@@ -64,7 +64,7 @@ export class ZoneDto {
   @Matches(/^[a-z0-9-]{1,40}$/i, { message: 'Zone incorrecte.' })
   id: string;
 
-  @IsIn(['texte', 'image', 'forme'], { message: 'Type de zone inconnu.' })
+  @IsIn(['texte', 'image', 'video', 'forme'], { message: 'Type de zone inconnu.' })
   type: string;
 
   @IsObject({ message: PLACE })
@@ -125,6 +125,16 @@ export class ZoneImageDto extends ZoneDto {
   ajustement: string;
 }
 
+export class ZoneVideoDto extends ZoneDto {
+  declare type: 'video';
+
+  @IsString({ message: 'Vidéo incorrecte.' })
+  video: string;
+
+  @Choix(['entiere', 'floue', 'remplir'])
+  ajustement: string;
+}
+
 export class ZoneFormeDto extends ZoneDto {
   declare type: 'forme';
 
@@ -135,4 +145,4 @@ export class ZoneFormeDto extends ZoneDto {
   couleur: string;
 }
 
-export type Zone = ZoneTexteDto | ZoneImageDto | ZoneFormeDto;
+export type Zone = ZoneTexteDto | ZoneImageDto | ZoneVideoDto | ZoneFormeDto;

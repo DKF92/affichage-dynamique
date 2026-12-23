@@ -7,11 +7,13 @@ import {
   ZoneFormeDto,
   ZoneImageDto,
   ZoneTexteDto,
+  ZoneVideoDto,
 } from './zones.dto.js';
 
 const CLASSES = new Map<string | undefined, ClassConstructor<ZoneDto>>([
   ['texte', ZoneTexteDto],
   ['image', ZoneImageDto],
+  ['video', ZoneVideoDto],
   ['forme', ZoneFormeDto],
 ]);
 
@@ -21,7 +23,7 @@ export class ValiderContenuDto {
   couleur: string;
 
   @IsArray({ message: 'Zones incorrectes.' })
-  @ArrayMinSize(1, { message: 'Ajoutez au moins un texte, une image ou une zone.' })
+  @ArrayMinSize(1, { message: 'Ajoutez au moins un texte, une image, une vidéo ou une zone.' })
   @ArrayMaxSize(50, { message: '50 zones au maximum.' })
   @ArrayUnique((zone?: ZoneDto) => zone?.id, { message: 'Zones incorrectes.' })
   @ValidateNested({ each: true, message: 'Zone incorrecte.' })

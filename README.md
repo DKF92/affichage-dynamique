@@ -1,6 +1,6 @@
 # Affichage dynamique
 
-On compose une affiche (textes, images, zones), on clique sur **Valider**, et les écrans connectés se mettent à jour.
+On compose une affiche (textes, images, vidéos, zones), on clique sur **Valider**, et les écrans connectés se mettent à jour.
 On peut créer plusieurs affichages (vitrine, caisse…), chacun avec son contenu, son lien et son QR code.
 
 Technologies : **Angular** (page de gestion), **NestJS** (serveur), **PostgreSQL** (données).
@@ -50,16 +50,37 @@ au-delà, il fait attendre les suivants.
 
 ## Composer une affiche
 
-- **Texte**, **Image** et **Dessiner une zone** ajoutent un élément. Une zone dessinée peut rester une
-  couleur, ou recevoir un texte ou une image.
+- **Texte**, **Image ou vidéo**, **Médiathèque** et **Dessiner une zone** ajoutent un élément. Une zone dessinée peut rester une
+  couleur, ou recevoir un texte, une image ou une vidéo.
 - Glissez un élément pour le déplacer, tirez ses poignées pour l'agrandir, et la poignée ronde pour le
   tourner. Des lignes roses signalent les alignements ; `Ctrl` les désactive.
 - Le paysage et le portrait ont chacun leur disposition. Le contenu, lui, est commun.
-- Une image garde toujours ses proportions.
+- Une image ou une vidéo garde toujours ses proportions.
 - Clavier : flèches pour déplacer (`Maj` pour aller plus vite), `Suppr`, `Ctrl + Z`, `Ctrl + Y`, `Ctrl + D`
   pour dupliquer.
 
 Rien ne part aux écrans avant le clic sur **Valider**.
+
+## Images et vidéos
+
+La page **Médiathèque** garde tous les fichiers de l'entreprise. Déposez-les tels quels : l'application les
+convertit dans un format que tous les écrans savent lire, puis efface l'original de son dossier.
+
+| | Formats acceptés | Converti en |
+|---|---|---|
+| Images | JPG, PNG, WebP, GIF, AVIF, HEIC (iPhone), SVG, TIFF, BMP, PSD… | JPG, ou PNG si l'image est transparente ; 2560 points au plus |
+| Vidéos | MP4, MOV, MKV, AVI, WebM, WMV, MPG, MTS, 3GP… et images animées | MP4 (H.264), 1920 × 1080 au plus, 30 images par seconde |
+
+- Limites : 2 Go par fichier, 30 minutes par vidéo. Les photos brutes d'appareil (RAW) et les fichiers
+  protégés contre la copie ne sont pas lus.
+- La conversion d'une vidéo peut prendre quelques minutes. On peut continuer à travailler pendant ce
+  temps ; si l'application s'arrête, elle reprend au démarrage suivant.
+- Sur les écrans, les vidéos tournent en boucle et **sans le son** : les navigateurs refusent de lancer
+  seuls une vidéo sonore. Beaucoup de téléviseurs ne lisent qu'une vidéo à la fois.
+- Un fichier montré par un affichage ne peut pas être supprimé.
+
+Le convertisseur, FFmpeg (80 Mo environ), se télécharge avec `npm install` ou, à défaut, à la première
+vidéo. Pour utiliser le vôtre, indiquez son chemin dans `.env` : `FFMPEG=C:\ffmpeg\bin\ffmpeg.exe`.
 
 ## Comptes et droits
 
@@ -111,13 +132,13 @@ Fermez `demarrer.bat` avant de développer, car les deux utilisent le même serv
 
 | Dossier | Contenu |
 |---|---|
-| `gestion/` | Page de gestion, en Angular. L'éditeur est dans `src/app/editeur/`, la liste et les liens dans `src/app/affichages/` |
-| `serveur/` | Serveur NestJS |
+| `gestion/` | Page de gestion, en Angular. L'éditeur est dans `src/app/editeur/`, la liste et les liens dans `src/app/affichages/`, la médiathèque dans `src/app/mediatheque/` |
+| `serveur/` | Serveur NestJS. La conversion des fichiers est dans `src/medias/` |
 | `ecran/` | Page affichée sur les écrans |
 | `commun/` | Code partagé par `gestion` et `ecran` : format des zones, dessin de l'affiche, polices |
-| `donnees/` | Base et images, créées au démarrage et non envoyées sur GitHub |
+| `donnees/` | Base, images et vidéos, créées au démarrage et non envoyées sur GitHub |
 
-- Ajouter un type de zone (vidéo, météo…) : le décrire dans `commun/contenu.ts` et
+- Ajouter un type de zone (météo, horloge…) : le décrire dans `commun/contenu.ts` et
   `serveur/src/contenu/zones.dto.ts`, puis le dessiner dans `commun/affiche.ts`.
 - Tests : `npm test`
 - Après une modification de `serveur/src/base/schema.ts` : `npm run migration -w serveur` crée le
@@ -158,5 +179,9 @@ Si PowerShell refuse `npm`, écrivez `npm.cmd` à la place.
 - Déjà en place : mots de passe hachés (scrypt), sessions révocables gardées sous forme d'empreinte,
   essais de connexion limités, demandes venant d'un autre site refusées, politique CSP sans script en
   ligne, journal des actions.
+- **Un fichier déposé n'est jamais montré tel quel** : seul le résultat de sa conversion part aux écrans.
+  FFmpeg ne lit que les formats de la liste de `medias/ffmpeg.ts`, qui ne peuvent pas désigner d'autres
+  fichiers du serveur.
+- FFmpeg est distribué sous licence GPL : à prendre en compte avant de vendre une version à installer.
 - À l'hébergement : renseigner `ADRESSE_PUBLIQUE` en `https`, derrière un seul serveur frontal qui remplit
   `X-Forwarded-For`. Un audit de sécurité reste nécessaire avant la vente.

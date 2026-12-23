@@ -13,12 +13,12 @@ import { JournalService } from './comptes/journal.service.js';
 import { SessionsService } from './comptes/sessions.service.js';
 import { ContenuController } from './contenu/contenu.controller.js';
 import { ContenuService } from './contenu/contenu.service.js';
-import { ImagesController } from './contenu/images.controller.js';
-import { ImagesService } from './contenu/images.service.js';
 import { DirectController } from './direct/direct.controller.js';
 import { DirectService } from './direct/direct.service.js';
 import { EntrepriseController } from './entreprise/entreprise.controller.js';
 import { EntrepriseService } from './entreprise/entreprise.service.js';
+import { MediasController } from './medias/medias.controller.js';
+import { MediasService } from './medias/medias.service.js';
 
 // Le module déclare ce qui compose le serveur :
 // les contrôleurs reçoivent les requêtes, les services font le travail.
@@ -30,7 +30,7 @@ import { EntrepriseService } from './entreprise/entreprise.service.js';
     EntrepriseController,
     AffichagesController,
     ContenuController,
-    ImagesController,
+    MediasController,
     DirectController,
   ],
   providers: [
@@ -42,7 +42,7 @@ import { EntrepriseService } from './entreprise/entreprise.service.js';
     EntrepriseService,
     AffichagesService,
     ContenuService,
-    ImagesService,
+    MediasService,
     DirectService,
     { provide: APP_GUARD, useClass: AccesGuard }, // passe avant toutes les routes
   ],

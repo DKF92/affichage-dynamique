@@ -1,10 +1,12 @@
 import type {
   Format,
+  Media,
   Place,
   Zone,
   ZoneForme,
   ZoneImage,
   ZoneTexte,
+  ZoneVideo,
 } from '../../../../commun/contenu';
 import { DIMENSIONS } from './geometrie';
 
@@ -40,16 +42,18 @@ export function creerTexte(places: Places, sur: string, fond: string | null = nu
   };
 }
 
-export function creerImage(image: string, places: Places): ZoneImage {
-  return {
+// Un fichier prêt de la médiathèque devient une zone image ou vidéo.
+export function creerMedia({ type, adresse }: Media, places: Places): ZoneImage | ZoneVideo {
+  const commun = {
     id: nouvelId(),
-    type: 'image',
     places,
     opacite: 100,
     arrondi: 0,
-    image,
-    ajustement: 'entiere',
+    ajustement: 'entiere' as const,
   };
+  return type === 'video'
+    ? { ...commun, type, video: adresse! }
+    : { ...commun, type: 'image', image: adresse! };
 }
 
 export function creerForme(places: Places): ZoneForme {
@@ -108,5 +112,6 @@ export function dupliquer(zone: Zone): Zone {
 
 export function nommer(zone: Zone): string {
   if (zone.type === 'texte') return zone.texte.trim().split('\n')[0] || 'Texte vide';
-  return zone.type === 'image' ? 'Image' : 'Zone de couleur';
+  if (zone.type === 'forme') return 'Zone de couleur';
+  return zone.type === 'image' ? 'Image' : 'Vidéo';
 }

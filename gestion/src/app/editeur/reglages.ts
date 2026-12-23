@@ -12,7 +12,8 @@ export type Action =
   | 'dupliquer'
   | 'supprimer'
   | 'en-texte'
-  | 'en-image';
+  | 'en-image'
+  | 'en-media';
 
 const NOMS_POLICES: [Police, string][] = [
   ['montserrat', 'Moderne'],
@@ -58,6 +59,10 @@ export class Reglages {
 
   protected changer(changement: Partial<Zone>, groupe = '') {
     this.modifier.emit({ changement, groupe: groupe && groupe + this.zone().id });
+  }
+
+  protected nomMedia({ type }: Zone) {
+    return type === 'video' ? 'Vidéo' : 'Image';
   }
 
   protected basculerFond(zone: ZoneTexte, avecFond: boolean) {

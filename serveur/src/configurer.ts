@@ -4,7 +4,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CHEMINS } from './chemins.js';
-import { ImagesService } from './contenu/images.service.js';
+import { MediasService } from './medias/medias.service.js';
 import { securiser } from './securite.js';
 
 function premierMessage(erreurs: ValidationError[]): string {
@@ -23,11 +23,12 @@ export function configurer(app: NestExpressApplication) {
       exceptionFactory: (erreurs) => new BadRequestException(premierMessage(erreurs)),
     }),
   );
-  app.useStaticAssets(app.get(ImagesService).dossier, {
-    prefix: '/images',
-    immutable: true,
-    maxAge: '1y',
-  });
+  // Un fichier ne change jamais une fois à son adresse : les écrans le gardent en mémoire.
+  const { dossier, anciennesImages } = app.get(MediasService);
+  app.useStaticAssets(dossier, { prefix: '/medias', immutable: true, maxAge: '1y' });
+  app.useStaticAssets(anciennesImages, { prefix: '/images', immutable: true, maxAge: '1y' });
+  // Une grosse vidéo peut mettre plus que les 5 minutes habituelles à arriver.
+  app.getHttpServer().requestTimeout = 60 * 60_000;
   app.useStaticAssets(CHEMINS.ecran, { prefix: '/ecran' });
   app.useStaticAssets(CHEMINS.gestion);
 
@@ -37,7 +38,7 @@ export function configurer(app: NestExpressApplication) {
     const angular =
       req.method === 'GET' &&
       req.accepts('html') &&
-      !/^\/(api|images|ecran|e)\//.test(req.path) &&
+      !/^\/(api|images|medias|ecran|e)\//.test(req.path) &&
       !req.path.includes('.') &&
       existsSync(page);
     if (angular) res.sendFile(page);

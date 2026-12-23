@@ -211,8 +211,8 @@ export class Scene {
     }
     const [x, y] = nom.split(',').map(Number) as [Poignee['x'], Poignee['y']];
     return this.gesteModifier(zone, depart, (dx, dy, reperes, seuil, e) => {
-      // Une image garde ses proportions ; Maj inverse ce choix, comme dans les logiciels de dessin.
-      const proportions = (zone.type === 'image') !== e.shiftKey;
+      // Une image ou une vidéo garde ses proportions ; Maj inverse ce choix, comme dans les logiciels de dessin.
+      const proportions = (zone.type === 'image' || zone.type === 'video') !== e.shiftKey;
       return redimensionner(place, { x, y }, dx, dy, format, proportions, reperes, seuil);
     });
   }

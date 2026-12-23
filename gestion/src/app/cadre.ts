@@ -17,6 +17,12 @@ import { type Droit, SessionService } from './session.service';
 const MENU: { chemin: string; nom: string; icone: NomIcone; droit?: Droit }[] = [
   { chemin: '/', nom: 'Accueil', icone: 'accueil' },
   { chemin: '/affichages', nom: 'Affichages', icone: 'affichage', droit: 'publier' },
+  {
+    chemin: '/mediatheque',
+    nom: 'Médiathèque',
+    icone: 'mediatheque',
+    droit: 'publier',
+  },
   { chemin: '/equipe', nom: 'Équipe', icone: 'equipe', droit: 'administrer' },
   { chemin: '/reglages', nom: 'Réglages', icone: 'reglages' },
 ];

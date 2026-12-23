@@ -38,7 +38,7 @@
     type="button"
     id="valider"
     class="bouton principal"
-    [disabled]="envoi() || occupe()"
+    [disabled]="envoi()"
     (click)="valider()"
   >
     Valider
@@ -82,15 +82,35 @@
   </section>
 
   <div class="ajouts">
-    @if (dessiner()) {
+    @for (depot of medias.depots(); track depot.numero) {
+    <p class="consigne" [class.probleme]="depot.probleme" role="status">
+      <span class="fichier">{{ depot.nom }}</span>
+      @if (depot.probleme) {
+      <span>{{ depot.probleme }}</span>
+      <button type="button" aria-label="Fermer" (click)="medias.retirerDepot(depot.numero)">
+        <app-icone nom="fermer" />
+      </button>
+      } @else {
+      <span>Envoi {{ depot.progres }} %</span>
+      }
+    </p>
+    } @for (media of enConversion(); track media.id) {
+    <p class="consigne">
+      <span class="fichier">{{ media.nom }}</span>
+      <span>{{ media.progres ? 'Conversion ' + media.progres + ' %' : 'Conversion…' }}</span>
+    </p>
+    } @if (dessiner()) {
     <p class="consigne">Tracez un rectangle sur l'affiche, en paysage ou en portrait.</p>
     }
     <div class="outils" role="toolbar" aria-label="Ajouter">
       <button type="button" id="ajouter-texte" (click)="ajouterTexte()">
         <app-icone nom="texte" />Texte
       </button>
-      <button type="button" id="ajouter-image" [disabled]="occupe()" (click)="choisirImages()">
-        <app-icone nom="image" />Image
+      <button type="button" id="ajouter-image" (click)="choisirFichiers()">
+        <app-icone nom="image" />Image ou vidéo
+      </button>
+      <button type="button" id="mediatheque" (click)="ouvrirMediatheque()">
+        <app-icone nom="mediatheque" />Médiathèque
       </button>
       <button
         type="button"
@@ -104,10 +124,10 @@
     <input
       #fichiers
       type="file"
-      accept="image/*"
-      aria-label="Fichiers images"
+      [accept]="acceptes"
+      aria-label="Images et vidéos"
       hidden
-      (change)="imagesChoisies()"
+      (change)="fichiersChoisis()"
     />
   </div>
 
@@ -152,7 +172,7 @@
         </button>
       </li>
       } @empty {
-      <li class="vide">Ajoutez un texte, une image ou dessinez une zone.</li>
+      <li class="vide">Ajoutez un texte, une image, une vidéo ou dessinez une zone.</li>
       }
     </ol>
     <label class="fond">
@@ -167,3 +187,12 @@
     </label>
   </section>
 </div>
+
+@if (choixMedia(); as choix) {
+<app-fenetre titre="Médiathèque" (fermer)="choixMedia.set(null)">
+  <app-grille-medias [choix]="true" (ouvrir)="mediaChoisi($event, choix.pour)" />
+  @if (medias.medias()?.length === 0) {
+  <p class="vide">Aucun fichier pour l'instant. Ajoutez-en avec « Image ou vidéo ».</p>
+  }
+</app-fenetre>
+}
