@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import type { Affichage, Contenu, Media } from '../../../commun/contenu';
+import type { Affichage, Contenu, Ecran, Media } from '../../../commun/contenu';
 import { ouvrirDirect } from '../../../commun/direct';
 import { SessionService } from './session.service';
 
@@ -10,6 +10,7 @@ export class DirectService {
   private readonly session = inject(SessionService);
   readonly affichages = signal<Affichage[] | null>(null); // null : pas encore reçus
   readonly ecrans = signal<Record<string, number>>({}); // écrans connectés, par affichage
+  readonly installes = signal<Ecran[] | null>(null); // écrans qui ont leur propre clé
   readonly relie = signal(false);
   // Changements de la médiathèque : voir MediasService, qui en garde la liste.
   readonly media = new Subject<Media>();
@@ -24,6 +25,7 @@ export class DirectService {
         affichages: (affichages) => this.affichages.set(affichages),
         contenu: ({ affichage, contenu }) => this.recevoir(affichage, contenu),
         postes: (ecrans) => this.ecrans.set(ecrans),
+        ecrans: (ecrans) => this.installes.set(ecrans),
         media: (media) => this.media.next(media),
         mediaSupprime: (media) => this.mediaSupprime.next(media),
         etat: (relie) => {
@@ -35,6 +37,7 @@ export class DirectService {
         fermer();
         this.affichages.set(null);
         this.ecrans.set({});
+        this.installes.set(null);
         this.relie.set(false);
       });
     });

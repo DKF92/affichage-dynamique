@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { encode } from 'uqr';
+import { traceQr } from '../../../../commun/qr';
 
 // Toujours noir sur blanc avec sa marge : sans cela, certains téléphones ne le lisent pas.
 @Component({
@@ -19,11 +19,5 @@ import { encode } from 'uqr';
 })
 export class QrCode {
   readonly texte = input.required<string>();
-  protected readonly code = computed(() => {
-    const { size, data } = encode(this.texte(), { ecc: 'M', border: 4 });
-    const trace = data
-      .flatMap((ligne, y) => ligne.map((noir, x) => (noir ? `M${x} ${y}h1v1h-1z` : '')))
-      .join('');
-    return { taille: size, trace };
-  });
+  protected readonly code = computed(() => traceQr(this.texte()));
 }

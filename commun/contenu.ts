@@ -71,6 +71,15 @@ export interface Affichage {
   contenu: Contenu; // ce que montrent ses écrans en ce moment
 }
 
+// Un écran installé avec sa propre clé. Voir serveur/src/ecrans/ecrans.service.ts.
+export interface Ecran {
+  id: string;
+  nom: string;
+  affichageId: string | null; // null : son affichage a été supprimé
+  connecte: boolean;
+  vuLe: string; // dernière connexion ou déconnexion
+}
+
 // Un fichier de la médiathèque. À garder identique à serveur/src/medias/medias.service.ts.
 export interface Media {
   id: string;

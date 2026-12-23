@@ -45,7 +45,8 @@ const { result } = concurrently(
     },
     {
       name: 'gestion',
-      command: 'npm run dev -w gestion',
+      // Ouvert au réseau local : le téléphone qui scanne le QR code d'un écran arrive sur cette page.
+      command: 'npm run dev -w gestion -- --host 0.0.0.0',
       // Angular lit aussi PORT : on lui donne le sien, et celui du serveur sous un autre nom.
       env: { PORT: String(portGestion), PORT_SERVEUR: String(port) },
       prefixColor: 'blue',

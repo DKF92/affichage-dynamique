@@ -37,6 +37,24 @@ export const affichages = pgTable(
   (t) => [index('affichages_entreprise').on(t.entrepriseId)],
 );
 
+// Les écrans installés avec leur propre clé (QR code et code court). Chacun peut être coupé seul.
+export const ecrans = pgTable(
+  'ecrans',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    entrepriseId: uuid('entreprise_id')
+      .notNull()
+      .references(() => entreprises.id, { onDelete: 'cascade' }),
+    nom: text().notNull(),
+    // null : son affichage a été supprimé, il attend qu'on lui en choisisse un autre.
+    affichageId: uuid('affichage_id').references(() => affichages.id, { onDelete: 'set null' }),
+    empreinte: text().notNull().unique(), // de sa clé, que seul l'appareil connaît
+    vuLe: date('vu_le').notNull().defaultNow(), // dernière connexion ou déconnexion
+    creeLe: date('cree_le').notNull().defaultNow(),
+  },
+  (t) => [index('ecrans_entreprise').on(t.entrepriseId)],
+);
+
 // Chaque clic sur « Valider » ajoute une ligne. Les écrans montrent la dernière de leur affichage.
 export const contenus = pgTable(
   'contenus',

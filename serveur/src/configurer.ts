@@ -38,7 +38,7 @@ export function configurer(app: NestExpressApplication) {
     const angular =
       req.method === 'GET' &&
       req.accepts('html') &&
-      !/^\/(api|images|medias|ecran|e)\//.test(req.path) &&
+      !/^\/((api|images|medias|ecran|e)\/|tv$)/i.test(req.path) &&
       !req.path.includes('.') &&
       existsSync(page);
     if (angular) res.sendFile(page);

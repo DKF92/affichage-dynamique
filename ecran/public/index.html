@@ -2,24 +2,40 @@
 <html lang="fr" data-programme="">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Écran · Affichage dynamique</title>
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icone-192.png" />
+    <meta name="theme-color" content="#000000" />
+    <!-- iPhone et iPad : plein écran une fois la page ajoutée à l'écran d'accueil -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Écran" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="/ecran/icone-192.png" />
+    <link rel="manifest" href="/ecran/manifest.webmanifest" />
+    <link rel="icon" href="/ecran/icone-192.png" />
     <link rel="stylesheet" href="/ecran/ecran.css" />
   </head>
   <body>
     <div id="cadre"></div>
-    <div id="non-relie" hidden>
-      <h1>Cet écran n'est pas relié</h1>
-      <p>
-        Dans l'application de gestion, ouvrez la page « Écrans », puis tapez ici l'adresse indiquée.
-      </p>
+    <div id="installation" hidden>
+      <div class="etapes">
+        <h1>Reliez cet écran</h1>
+        <p>Scannez le QR code avec votre téléphone, puis choisissez ce que l'écran doit montrer.</p>
+        <p class="ou">Ou, dans l'application de gestion&nbsp;: «&nbsp;Écrans&nbsp;», «&nbsp;Ajouter un écran&nbsp;», puis</p>
+        <p id="code"></p>
+        <p class="pied">Vérifiez que votre téléphone montre bien ce code.</p>
+      </div>
+      <div id="qr"></div>
+    </div>
+    <div id="message" hidden>
+      <h1></h1>
+      <p></p>
     </div>
     <div id="hors-liaison" title="Liaison coupée" hidden></div>
     <div id="reglages" hidden>
       <button type="button" id="plein-ecran">Plein écran</button>
       <button type="button" id="tourner">Tourner l'image</button>
+      <button type="button" id="installer" hidden>Installer l'application</button>
     </div>
     <script src="/ecran/ecran.js"></script>
   </body>
