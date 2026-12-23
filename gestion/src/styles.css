@@ -10,7 +10,11 @@
   --encre-douce: #59617a;
   --trait: #e1e5ef;
   --trait-champ: #868ea6;
-  --nuit: #0d1230;
+  /* La pièce sombre où brillent les écrans : menu, accueil, éditeur */
+  --nuit: #0a0d22;
+  --nuit-haute: #1c2352;
+  --nuit-trait: rgb(255 255 255 / 11%);
+  --clair-doux: #a9b1d6; /* texte secondaire sur fond sombre */
   --marque: #2340e8;
   --marque-vive: #1a31bd; /* survol */
   --marque-pale: #e8ecff;
@@ -21,10 +25,15 @@
   --attention-pale: #ffefd6;
   --danger: #c4231c;
   --danger-pale: #fdeceb;
-  --rayon: 16px;
+  --rayon: 20px;
   --rayon-petit: 10px;
-  --ombre: 0 1px 2px rgb(17 22 43 / 5%), 0 6px 20px rgb(17 22 43 / 5%);
-  --ombre-haute: 0 4px 12px rgb(17 22 43 / 10%), 0 20px 48px rgb(17 22 43 / 18%);
+  --ombre:
+    0 1px 0 #fff inset, 0 1px 2px rgb(20 27 70 / 8%), 0 4px 10px -2px rgb(20 27 70 / 6%),
+    0 18px 36px -14px rgb(20 27 70 / 16%);
+  --ombre-haute:
+    0 1px 0 rgb(255 255 255 / 60%) inset, 0 4px 10px rgb(20 27 70 / 8%),
+    0 30px 60px -16px rgb(20 27 70 / 34%);
+  --degrade: linear-gradient(180deg, #4a65ff, #2340e8 60%, #1c35cf);
   --police-titre: 'Onest Variable', 'Segoe UI', system-ui, sans-serif;
   --police-texte: 'Onest Variable', 'Segoe UI', system-ui, sans-serif;
 }
@@ -37,7 +46,10 @@
 body {
   margin: 0;
   color: var(--encre);
-  background: var(--fond);
+  background:
+    radial-gradient(900px 520px at 100% -8%, rgb(74 101 255 / 17%), transparent),
+    radial-gradient(700px 480px at 30% 108%, rgb(255 122 69 / 11%), transparent), var(--fond);
+  background-attachment: fixed;
   font-family: var(--police-texte);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -52,7 +64,7 @@ h3 {
 }
 h1 {
   margin: 0 0 24px;
-  font-size: 30px;
+  font-size: 34px;
   letter-spacing: -0.03em;
 }
 h2 {
@@ -92,6 +104,7 @@ textarea {
   font: inherit; /* au moins 16px : sinon l'iPhone agrandit la page */
   background: var(--surface);
   border: 1px solid var(--trait-champ);
+  box-shadow: 0 2px 4px rgb(20 27 70 / 7%) inset;
   border-radius: var(--rayon-petit);
   transition:
     border-color 0.15s,
@@ -220,7 +233,9 @@ button {
   background: var(--surface);
   border: 1px solid var(--trait);
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgb(17 22 43 / 6%);
+  box-shadow:
+    0 1px 2px rgb(20 27 70 / 8%),
+    0 5px 12px -5px rgb(20 27 70 / 18%);
   font-size: 15px;
   font-weight: 600;
   text-align: center;
@@ -228,20 +243,32 @@ button {
   transition:
     background 0.15s,
     border-color 0.15s,
+    translate 0.15s,
     box-shadow 0.15s;
 }
 .bouton:hover {
   background: var(--fond);
   border-color: var(--trait-champ);
 }
+.bouton:active {
+  translate: 0 1px;
+}
 .bouton.principal {
   color: #fff;
-  background: var(--marque);
+  background: var(--degrade);
+  background-origin: border-box;
   border-color: transparent;
-  box-shadow: 0 1px 2px rgb(17 22 43 / 14%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 35%) inset,
+    0 10px 22px -8px rgb(35 64 232 / 75%);
 }
 .bouton.principal:hover {
-  background: var(--marque-vive);
+  background: var(--degrade);
+  background-origin: border-box;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 35%) inset,
+    0 14px 28px -8px rgb(35 64 232 / 95%);
+  translate: 0 -1px;
 }
 .bouton.danger {
   color: var(--danger);
@@ -252,10 +279,10 @@ button {
 }
 .bouton.principal.danger {
   color: #fff;
-  background: var(--danger);
-}
-.bouton.principal.danger:hover {
-  background: color-mix(in srgb, var(--danger) 85%, black);
+  background: linear-gradient(180deg, #dd3b33, var(--danger));
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 30%) inset,
+    0 10px 22px -8px rgb(196 35 28 / 70%);
 }
 .bouton.discret {
   background: transparent;
@@ -306,7 +333,7 @@ button {
   margin-bottom: 20px;
   padding: 24px;
   background: var(--surface);
-  border: 1px solid var(--trait);
+  border: 1px solid rgb(20 27 70 / 7%);
   border-radius: var(--rayon);
   box-shadow: var(--ombre);
 }
@@ -383,9 +410,29 @@ a.carte:hover {
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--marque);
-  background: var(--marque-pale);
-  border-radius: 12px;
+  color: #fff;
+  background: var(--degrade);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 40%) inset,
+    0 10px 18px -8px rgb(35 64 232 / 80%);
+}
+.pastille.vert {
+  background: linear-gradient(180deg, #21b978, #0c7a4d);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 40%) inset,
+    0 10px 18px -8px rgb(12 122 77 / 80%);
+}
+.pastille.orange {
+  background: linear-gradient(180deg, #ff9160, #e2561f);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 40%) inset,
+    0 10px 18px -8px rgb(226 86 31 / 80%);
+}
+/* La pièce sombre, sur laquelle poser des <app-televiseur> */
+.piece {
+  color: #fff;
+  background: radial-gradient(120% 90% at 50% 0%, var(--nuit-haute), var(--nuit) 75%);
 }
 .aide {
   margin: 20px 0 0;
@@ -408,15 +455,61 @@ a.carte:hover {
 .succes:empty {
   margin: 0;
 }
+/* Les pages et les cartes arrivent en douceur */
+.titre-page,
+.grille > *,
+.carte {
+  animation: arriver 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.grille > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+.grille > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+.grille > :nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+@keyframes arriver {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
 @media (max-width: 760px) {
   h1 {
-    font-size: 26px;
+    font-size: 28px;
   }
   .carte {
     padding: 20px 18px;
   }
 }
+/* Passage d'une page à l'autre : voir withViewTransitions dans app.config.ts */
+::view-transition-group(*) {
+  animation-duration: 0.22s;
+}
+::view-transition-old(page) {
+  animation: 0.12s ease-in both fade-out;
+}
+::view-transition-new(page) {
+  animation: 0.22s ease-out both fade-in;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *,
   ::before,
   ::after {

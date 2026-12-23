@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  background: radial-gradient(90% 80% at 50% 25%, #262e66, var(--nuit) 85%);
 }
 .barre {
   z-index: 15;
@@ -11,8 +12,7 @@
   align-items: center;
   min-height: 64px;
   padding: 0 18px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--trait);
+  color: #fff;
 }
 /* Se rapproche du bord : l'icône s'aligne sur la marge */
 .barre .retour {
@@ -30,7 +30,16 @@ h1 {
 .historique {
   display: flex;
   padding-left: 12px;
-  border-left: 1px solid var(--trait);
+  border-left: 1px solid var(--nuit-trait);
+}
+.barre .discret {
+  color: #fff;
+}
+.barre .discret:hover {
+  background: rgb(255 255 255 / 12%);
+}
+.barre :focus-visible {
+  outline-color: #fff;
 }
 #retour {
   flex: 1;
@@ -69,7 +78,9 @@ h1 {
 .atelier {
   display: grid;
   flex: 1;
-  grid-template: 'elements plateau reglages' minmax(0, 1fr) / 224px minmax(0, 1fr) 312px;
+  grid-template: 'elements plateau reglages' minmax(0, 1fr) / 232px minmax(0, 1fr) 320px;
+  gap: 0;
+  padding: 0 12px 12px;
   min-height: 0;
 }
 .plateau {
@@ -78,8 +89,7 @@ h1 {
   min-width: 0;
   padding: 28px 32px 120px;
   overflow: auto;
-  background-color: var(--fond);
-  background-image: radial-gradient(#cfd5e4 1px, transparent 1.2px);
+  background-image: radial-gradient(rgb(255 255 255 / 9%) 1px, transparent 1.2px);
   background-size: 22px 22px;
 }
 /* Même hauteur pour les deux : 16/9 et 9/16. La largeur est limitée pour tenir dans la fenêtre. */
@@ -151,39 +161,41 @@ app-fenetre {
 .outils {
   display: flex;
   gap: 4px;
-  padding: 6px;
-  background: var(--nuit);
-  border-radius: 18px;
-  box-shadow: var(--ombre-haute);
+  padding: 7px;
+  background: linear-gradient(180deg, #fff, #eef1ff);
+  border-radius: 20px;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 22px 44px -10px rgb(0 0 0 / 70%);
 }
 .outils button {
   display: flex;
   gap: 9px;
   align-items: center;
   justify-content: center;
-  min-height: 46px;
-  padding: 0 18px;
-  color: #fff;
+  min-height: 48px;
+  padding: 0 16px;
+  color: var(--encre);
   background: none;
   border: 0;
-  border-radius: 13px;
+  border-radius: 14px;
   font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
   transition: background 0.15s;
 }
+.outils app-icone {
+  color: var(--marque);
+}
 .outils button:hover {
-  background: rgb(255 255 255 / 13%);
+  background: var(--marque-pale);
+}
+.outils button[aria-pressed='true'],
+.outils button[aria-pressed='true'] app-icone {
+  color: #fff;
 }
 .outils button[aria-pressed='true'] {
-  background: var(--marque);
-}
-.outils button:disabled {
-  opacity: 0.5;
-}
-.outils :focus-visible {
-  outline-color: #fff;
-  outline-offset: -3px;
+  background: var(--degrade);
 }
 
 .panneau {
@@ -191,14 +203,14 @@ app-fenetre {
   padding: 20px;
   overflow-y: auto;
   background: var(--surface);
+  border-radius: var(--rayon);
+  box-shadow: 0 24px 48px -12px rgb(0 0 0 / 55%);
 }
 .reglages {
   grid-area: reglages;
-  border-left: 1px solid var(--trait);
 }
 .elements {
   grid-area: elements;
-  border-right: 1px solid var(--trait);
 }
 .panneau h2 {
   margin: 0 0 14px;
@@ -289,9 +301,7 @@ li span {
   }
   .elements {
     max-height: 32dvh;
-    border-top: 1px solid var(--trait);
-    border-right: 0;
-    border-left: 1px solid var(--trait);
+    margin-top: 12px;
   }
 }
 /* Tablette et téléphone : une seule colonne, la page défile */
@@ -303,6 +313,7 @@ li span {
   .barre {
     position: sticky;
     top: 0;
+    background: var(--nuit);
   }
   .atelier {
     display: block;
@@ -327,8 +338,7 @@ li span {
   }
   .panneau {
     max-height: none;
-    border: 0;
-    border-top: 1px solid var(--trait);
+    margin: 0 12px 12px;
   }
   .conseil {
     display: none;
@@ -339,7 +349,7 @@ li span {
 }
 @media (max-width: 760px) {
   .ajouts {
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    bottom: calc(12px + env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 640px) {
