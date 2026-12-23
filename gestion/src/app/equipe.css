@@ -41,9 +41,10 @@ ul {
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--marque);
-  background: var(--marque-pale);
+  color: #fff;
+  background: var(--degrade);
   border-radius: 50%;
+  box-shadow: 0 8px 16px -8px rgb(35 64 232 / 80%);
   font-weight: 700;
 }
 .qui {

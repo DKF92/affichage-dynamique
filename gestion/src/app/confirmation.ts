@@ -83,7 +83,8 @@ export class Confirmation {
       animation: arriver 0.16s ease-out;
     }
     dialog::backdrop {
-      background: rgb(13 18 48 / 45%);
+      background: rgb(10 13 34 / 60%);
+      backdrop-filter: blur(6px);
     }
     .contenu {
       padding: 26px;

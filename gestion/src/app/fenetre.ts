@@ -41,7 +41,8 @@ import { Icone } from './icone';
       box-shadow: var(--ombre-haute);
     }
     dialog::backdrop {
-      background: rgb(13 18 48 / 45%);
+      background: rgb(10 13 34 / 60%);
+      backdrop-filter: blur(6px);
     }
     .contenu {
       padding: 24px;
