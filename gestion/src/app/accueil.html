@@ -54,7 +54,7 @@
     <span class="pastille vert"><app-icone nom="ecrans" /></span>
     <p><strong>{{ total() }}</strong> {{ total() > 1 ? 'écrans connectés' : 'écran connecté' }}</p>
     @if (session.peut('ecrans')) {
-    <a class="suite" routerLink="/affichages">Relier un écran</a>
+    <a class="suite" routerLink="/ecrans/ajouter">Ajouter un écran</a>
     }
   </article>
   <article class="carte">

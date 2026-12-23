@@ -16,9 +16,11 @@
   @for (ecran of ecrans; track ecran.id) {
   <article class="carte">
     @if (ecran.affichage; as affichage) {
-    <app-miniature [contenu]="affichage.contenu" aria-hidden="true" />
+    <div class="piece" [class.eteint]="!ecran.connecte">
+      <app-televiseur [contenu]="affichage.contenu" />
+    </div>
     } @else {
-    <div class="noir">Aucun affichage</div>
+    <div class="piece sans">Aucun affichage</div>
     }
     <div class="titre">
       <h2>{{ ecran.nom }}</h2>

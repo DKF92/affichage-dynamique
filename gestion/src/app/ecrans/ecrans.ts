@@ -9,28 +9,30 @@ import { DirectService } from '../direct.service';
 import { Envoi } from '../envoi';
 import { Fenetre } from '../fenetre';
 import { Icone } from '../icone';
-import { Miniature } from '../miniature';
+import { Televiseur } from '../televiseur';
 
 // Les écrans installés : ce qu'ils montrent, s'ils sont allumés, et de quoi les couper.
 @Component({
   selector: 'app-ecrans',
-  imports: [DatePipe, Fenetre, Icone, Miniature, RouterLink],
+  imports: [DatePipe, Fenetre, Icone, RouterLink, Televiseur],
   templateUrl: './ecrans.html',
   styles: `
     article {
       min-width: 0;
       overflow: hidden;
     }
-    app-miniature,
-    .noir {
-      aspect-ratio: 16 / 9;
-      margin: -24px -24px 18px;
+    .piece {
+      margin: -25px -25px 20px;
+      padding: 26px 30px 34px;
+      overflow: hidden;
     }
-    .noir {
+    .eteint app-televiseur {
+      filter: grayscale(0.8) brightness(0.45);
+    }
+    .sans {
       display: grid;
       place-items: center;
-      color: #fff;
-      background: var(--nuit);
+      aspect-ratio: 16 / 9;
     }
     .titre {
       display: grid;
@@ -55,9 +57,8 @@ import { Miniature } from '../miniature';
       margin-top: 20px;
     }
     @media (max-width: 760px) {
-      app-miniature,
-      .noir {
-        margin: -20px -18px 16px;
+      .piece {
+        margin: -21px -19px 18px;
       }
     }
   `,

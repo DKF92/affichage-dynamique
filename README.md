@@ -12,8 +12,8 @@ La page affichée sur les écrans n'utilise pas Angular, pour rester légère.
 2. Dans l'explorateur Windows, double-cliquez sur **`demarrer.bat`**. La première fois, l'installation prend quelques minutes.
 3. La page de gestion s'ouvre. La première fois, créez votre espace : le nom de l'entreprise, votre
    adresse e-mail et un mot de passe. Cela se fait depuis cet ordinateur uniquement.
-4. Page **Affichages** : sur votre affichage, cliquez sur **Lien et QR code**, puis **Ouvrir sur cet appareil**.
-5. Cliquez sur **Modifier**, ajoutez un texte ou une image, placez-les, cliquez sur **Valider**. L'écran change.
+4. Page **Écrans** : cliquez sur **Ajouter un écran** et suivez les deux étapes.
+5. Page **Affichages** : cliquez sur **Modifier**, ajoutez un texte ou une image, placez-les, cliquez sur **Valider**. L'écran change.
 
 Laissez la fenêtre noire ouverte : c'est elle qui fait fonctionner l'application.
 Sur Mac et Linux : `npm install`, `npm run build`, `npm start`, puis <http://localhost:4321>.
@@ -22,9 +22,37 @@ Il n'y a **pas besoin d'installer PostgreSQL** : une version intégrée (PGlite)
 `donnees/base`. Pour utiliser un vrai serveur PostgreSQL, copiez `.env.exemple` sous le nom `.env` et
 renseignez `DATABASE_URL`. Les tables se créent toutes seules.
 
-## Afficher sur une télévision, une tablette ou un téléphone
+## Installer un écran
 
-L'appareil doit être sur le même Wi-Fi que l'ordinateur. Dans la page **Affichages**, cliquez sur
+L'écran (télévision, tablette, ordinateur, téléphone) doit être sur le même Wi-Fi que l'ordinateur.
+
+1. Sur l'écran, ouvrez le navigateur et tapez l'adresse donnée par la page **Écrans**, bouton
+   **Ajouter un écran**. Par exemple `192.168.1.20:4321/tv`.
+2. L'écran montre un QR code et un code de 6 caractères, renouvelé toutes les 10 minutes.
+3. Scannez le QR code avec votre téléphone, connectez-vous si besoin, vérifiez que le code est le même,
+   donnez un nom à l'écran et choisissez son affichage. L'affiche apparaît aussitôt.
+
+Sans téléphone, recopiez le code dans la page **Ajouter un écran**. L'écran s'en souvient : la fois
+suivante, il montre directement son affiche. La page **Écrans** indique lesquels sont allumés, permet de
+changer ce qu'ils montrent, et d'en **couper** un seul, par exemple s'il est volé ou vendu.
+
+### Plein écran
+
+Un navigateur ouvert normalement refuse le plein écran sans un geste : appuyez une fois sur **OK**, ou
+touchez l'écran. Pour un plein écran dès l'allumage :
+
+| Appareil | Comment faire |
+|---|---|
+| Ordinateur Windows | Raccourci vers `chrome.exe --kiosk http://192.168.1.20:4321/ecran/`, placé dans le dossier de démarrage (`Windows + R`, puis `shell:startup`) |
+| Boîtier ou tablette Android | Une application de « kiosque », comme Fully Kiosk Browser, réglée sur la même adresse |
+| iPhone, iPad | Safari, **Partager**, **Sur l'écran d'accueil**, puis relier l'écran depuis cette nouvelle icône |
+| Tout appareil, application hébergée en `https` | Bouton **Installer l'application**, quand le navigateur le propose |
+
+Pensez aussi à désactiver la mise en veille de l'appareil : la page ne peut l'empêcher qu'en `https`.
+
+## Ouvrir un affichage avec un simple lien
+
+Pour un essai rapide, sans installer l'écran. Dans la page **Affichages**, cliquez sur
 **Lien et QR code** :
 
 - téléphone ou tablette : scannez le QR code ;
@@ -42,8 +70,8 @@ se met à jour seul au retour du serveur. Si l'application a été mise à jour 
 page une fois ; le plein écran demandé avec le bouton est alors à remettre.
 
 Les écrans installés avant cette version montrent l'**Affichage principal**, sans rien changer. Un
-administrateur peut couper un lien trop diffusé avec **Remplacer ce lien** : les écrans de cet affichage
-s'arrêtent alors, les autres continuent.
+administrateur peut couper un lien trop diffusé avec **Remplacer ce lien** : les écrans ouverts avec ce
+lien s'arrêtent alors, ceux de la page **Écrans** continuent.
 
 Pour essayer plusieurs écrans sur un seul ordinateur, ne dépassez pas 5 onglets dans un même navigateur :
 au-delà, il fait attendre les suivants.
@@ -84,7 +112,7 @@ vidéo. Pour utiliser le vôtre, indiquez son chemin dans `.env` : `FFMPEG=C:\ff
 
 ## Comptes et droits
 
-| Rôle | Voir les affichages | Créer, changer, supprimer, relier un écran | Équipe, entreprise, remplacer un lien |
+| Rôle | Voir les affichages | Créer, changer, supprimer, relier ou couper un écran | Équipe, entreprise, remplacer un lien |
 |---|---|---|---|
 | Lecteur | oui | | |
 | Éditeur | oui | oui | |
@@ -132,9 +160,9 @@ Fermez `demarrer.bat` avant de développer, car les deux utilisent le même serv
 
 | Dossier | Contenu |
 |---|---|
-| `gestion/` | Page de gestion, en Angular. L'éditeur est dans `src/app/editeur/`, la liste et les liens dans `src/app/affichages/`, la médiathèque dans `src/app/mediatheque/` |
-| `serveur/` | Serveur NestJS. La conversion des fichiers est dans `src/medias/` |
-| `ecran/` | Page affichée sur les écrans |
+| `gestion/` | Page de gestion, en Angular. L'éditeur est dans `src/app/editeur/`, la liste et les liens dans `src/app/affichages/`, les écrans dans `src/app/ecrans/`, la médiathèque dans `src/app/mediatheque/` |
+| `serveur/` | Serveur NestJS. La conversion des fichiers est dans `src/medias/`, l'installation des écrans dans `src/ecrans/` |
+| `ecran/` | Page affichée sur les écrans : une application installable, distincte de la gestion |
 | `commun/` | Code partagé par `gestion` et `ecran` : format des zones, dessin de l'affiche, polices |
 | `donnees/` | Base, images et vidéos, créées au démarrage et non envoyées sur GitHub |
 
@@ -179,6 +207,11 @@ Si PowerShell refuse `npm`, écrivez `npm.cmd` à la place.
 - Déjà en place : mots de passe hachés (scrypt), sessions révocables gardées sous forme d'empreinte,
   essais de connexion limités, demandes venant d'un autre site refusées, politique CSP sans script en
   ligne, journal des actions.
+- **Chaque écran installé a sa propre clé**, qu'il invente lui-même et garde. La base n'en connaît que
+  l'empreinte. Son code court ne sert qu'une fois, seulement tant que l'écran l'affiche, et seule une
+  personne connectée peut l'accepter.
+- **Pendant le développement**, la page d'Angular est ouverte au réseau local, pour que le téléphone
+  puisse y arriver en scannant un QR code. N'utilisez pas `npm run dev` sur un Wi-Fi public.
 - **Un fichier déposé n'est jamais montré tel quel** : seul le résultat de sa conversion part aux écrans.
   FFmpeg ne lit que les formats de la liste de `medias/ffmpeg.ts`, qui ne peuvent pas désigner d'autres
   fichiers du serveur.

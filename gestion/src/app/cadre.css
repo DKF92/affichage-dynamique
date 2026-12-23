@@ -200,7 +200,7 @@ main {
   }
   nav {
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-columns: 1fr; /* une colonne s'élargit si son mot est long */
     gap: 2px;
   }
   nav a {
